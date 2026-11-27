@@ -64,19 +64,19 @@ struct DayDetailView: View {
                 .buttonStyle(.plain)
                 .help("在这一天新增订阅")
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
-            .padding(.bottom, 12)
+            .padding(.horizontal, 12)
+            .padding(.top, 11)
+            .padding(.bottom, 9)
 
             // Body card
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 if daySubscriptions.isEmpty {
-                    VStack(spacing: 10) {
+                    VStack(spacing: 8) {
                         Image(systemName: "calendar.badge.plus")
-                            .font(.system(size: 28))
+                            .font(.system(size: 24))
                             .foregroundStyle(OctopusTheme.mutedText(colorScheme))
                         Text("当天没有到期的会员订阅")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                         Button("在这一天添加订阅") {
                             store.activePanel = .editor(nil, defaultDate: date)
@@ -86,32 +86,32 @@ struct DayDetailView: View {
                         .controlSize(.small)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 36)
+                    .padding(.vertical, 28)
                 } else {
                     ScrollView {
-                        VStack(spacing: 8) {
+                        VStack(spacing: 6) {
                             ForEach(daySubscriptions) { sub in
                                 subscriptionRow(sub)
                             }
                         }
                     }
-                    .frame(maxHeight: 320)
+                    .frame(maxHeight: 270)
                 }
             }
-            .padding(12)
+            .padding(9)
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(OctopusTheme.innerCardBackground(colorScheme))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 0.9)
             )
-            .padding(.horizontal, 10)
-            .padding(.bottom, 12)
+            .padding(.horizontal, 8)
+            .padding(.bottom, 9)
         }
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 444)
+        .frame(width: 364)
     }
 
     private func subscriptionRow(_ sub: Subscription) -> some View {

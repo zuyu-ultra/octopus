@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#2563eb"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">O</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FC783D"/>
+      <stop offset="100%" stop-color="#ED5224"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round">
+    <path d="M40 68 C31 82, 26 85, 26 95"/>
+    <path d="M51 71 C48 87, 45 93, 42 100"/>
+    <path d="M64 72 C64 86, 64 95, 64 102"/>
+    <path d="M77 71 C80 87, 83 93, 86 100"/>
+    <path d="M88 68 C97 82, 102 85, 102 95"/>
+  </g>
+  <rect x="34" y="25" width="60" height="49" rx="26" fill="#FFFFFF"/>
+  <circle cx="52" cy="52" r="5.2" fill="#F25C29"/>
+  <circle cx="76" cy="52" r="5.2" fill="#F25C29"/>
 </svg>

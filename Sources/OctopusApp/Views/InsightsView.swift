@@ -42,9 +42,9 @@ struct InsightsView: View {
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                 Spacer()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
-            .padding(.bottom, 10)
+            .padding(.horizontal, 12)
+            .padding(.top, 11)
+            .padding(.bottom, 8)
 
             VStack(spacing: 12) {
                 // KPI Cards
@@ -110,24 +110,24 @@ struct InsightsView: View {
                                 }
                             }
                         }
-                        .frame(maxHeight: 210)
+                        .frame(maxHeight: 185)
                     }
                 }
             }
-            .padding(12)
+            .padding(9)
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(OctopusTheme.innerCardBackground(colorScheme))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 0.9)
             )
-            .padding(.horizontal, 10)
-            .padding(.bottom, 12)
+            .padding(.horizontal, 8)
+            .padding(.bottom, 9)
         }
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 444)
+        .frame(width: 364)
     }
 
     private func kpiCard(title: String, value: String, subtitle: String) -> some View {

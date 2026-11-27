@@ -60,41 +60,43 @@ struct SubscriptionEditorView: View {
                 .padding(.vertical, 5)
                 .background(Capsule().fill(OctopusTheme.accentOrange))
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
-            .padding(.bottom, 10)
+            .padding(.horizontal, 12)
+            .padding(.top, 11)
+            .padding(.bottom, 8)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 10) {
                     if existing == nil {
                         quickTemplateStrip
                     }
 
                     // Basic info + live icon preview
-                    HStack(spacing: 12) {
-                        ServiceIconView(icon: currentIconSpec, name: name.isEmpty ? "S" : name, size: 36)
-                            .padding(8)
+                    HStack(spacing: 9) {
+                        ServiceIconView(icon: currentIconSpec, name: name.isEmpty ? "S" : name, size: 30)
+                            .padding(6)
                             .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .fill(OctopusTheme.dayCellBackground(colorScheme))
                             )
 
-                        VStack(alignment: .leading, spacing: 6) {
-                            TextField("会员名称（如 Claude Pro / B站大会员）", text: $name)
+                        VStack(alignment: .leading, spacing: 5) {
+                            TextField("会员名称（如 Claude Pro / B站）", text: $name)
                                 .textFieldStyle(.roundedBorder)
+                                .font(.system(size: 12))
 
-                            HStack(spacing: 8) {
+                            HStack(spacing: 5) {
                                 TextField("金额", text: $amountText)
                                     .textFieldStyle(.roundedBorder)
-                                    .frame(width: 100)
+                                    .font(.system(size: 12))
+                                    .frame(width: 72)
 
                                 Picker("", selection: $currency) {
                                     ForEach(CurrencyCode.allCases) { code in
-                                        Text("\(code.symbol) \(code.rawValue)").tag(code)
+                                        Text(code.rawValue).tag(code)
                                     }
                                 }
                                 .labelsHidden()
-                                .frame(width: 96)
+                                .frame(width: 68)
 
                                 Picker("", selection: $cycle) {
                                     ForEach(BillingCycle.allCases) { item in
@@ -108,10 +110,10 @@ struct SubscriptionEditorView: View {
                     }
 
                     // Billing date & reminder
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Text("首次 / 续费日期")
-                                .font(.system(size: 11, weight: .medium))
+                                .font(.system(size: 10.5, weight: .medium))
                                 .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                             DatePicker("", selection: $startDate, displayedComponents: .date)
                                 .labelsHidden()
@@ -120,9 +122,9 @@ struct SubscriptionEditorView: View {
 
                         Spacer()
 
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Text("到期提醒")
-                                .font(.system(size: 11, weight: .medium))
+                                .font(.system(size: 10.5, weight: .medium))
                                 .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                             Picker("", selection: $reminderSelection) {
                                 Text("跟随全局（提前 \(store.settings.defaultReminderDaysBefore) 天）").tag(-99)
@@ -133,7 +135,7 @@ struct SubscriptionEditorView: View {
                                 Text("不提醒").tag(-1)
                             }
                             .labelsHidden()
-                            .frame(width: 168)
+                            .frame(width: 148)
                         }
                     }
 
@@ -171,22 +173,22 @@ struct SubscriptionEditorView: View {
                         .padding(.top, 4)
                     }
                 }
-                .padding(14)
+                .padding(11)
             }
-            .frame(maxHeight: 430)
+            .frame(maxHeight: 370)
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(OctopusTheme.innerCardBackground(colorScheme))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 0.9)
             )
-            .padding(.horizontal, 10)
-            .padding(.bottom, 12)
+            .padding(.horizontal, 8)
+            .padding(.bottom, 9)
         }
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 444)
+        .frame(width: 364)
         .onAppear { populateInitialValues() }
     }
 
@@ -234,14 +236,14 @@ struct SubscriptionEditorView: View {
                     .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                 Spacer()
                 Picker("", selection: $iconKind) {
-                    Text("内置品牌").tag(IconKind.brand)
-                    Text("网站图标").tag(IconKind.favicon)
+                    Text("品牌").tag(IconKind.brand)
+                    Text("域名").tag(IconKind.favicon)
                     Text("Emoji").tag(IconKind.emoji)
-                    Text("系统图标").tag(IconKind.sfSymbol)
+                    Text("图标").tag(IconKind.sfSymbol)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 260)
+                .frame(width: 224)
             }
 
             switch iconKind {

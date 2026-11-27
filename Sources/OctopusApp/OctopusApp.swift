@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import OctopusCore
 
@@ -8,11 +9,49 @@ struct OctopusMenuBarApp: App {
     var body: some Scene {
         MenuBarExtra {
             RootPopoverView(store: store)
-                .preferredColorScheme(store.preferredColorScheme)
+                .modifier(AppearanceOverrideModifier(appearance: store.settings.appearance))
         } label: {
-            Image(systemName: "calendar.badge.clock")
+            Image(nsImage: OctopusLogoRenderer.menuBarImage(pointSize: 18))
+                .accessibilityLabel("Octopus 订阅日历")
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+/// Applies appearance reliably inside macOS `MenuBarExtra(.window)` by syncing both
+/// SwiftUI's environment `colorScheme` and AppKit's `NSApp.appearance`.
+private struct AppearanceOverrideModifier: ViewModifier {
+    let appearance: AppAppearance
+    @Environment(\.colorScheme) private var systemColorScheme
+
+    private var effectiveColorScheme: ColorScheme {
+        switch appearance {
+        case .system: return systemColorScheme
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.colorScheme, effectiveColorScheme)
+            .preferredColorScheme(appearance == .system ? nil : effectiveColorScheme)
+            .onAppear { applyAppKitAppearance() }
+            .onChange(of: appearance) { _, _ in applyAppKitAppearance() }
+    }
+
+    @MainActor
+    private func applyAppKitAppearance() {
+        let target: NSAppearance?
+        switch appearance {
+        case .system: target = nil
+        case .light: target = NSAppearance(named: .aqua)
+        case .dark: target = NSAppearance(named: .darkAqua)
+        }
+        NSApp?.appearance = target
+        for window in NSApp?.windows ?? [] {
+            window.appearance = target
+        }
     }
 }
 
