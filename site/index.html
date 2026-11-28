@@ -4,1039 +4,1091 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Octopus · macOS 菜单栏订阅日历</title>
-  <meta name="description" content="专为 macOS 打造的原生菜单栏订阅日历工具，直观查看每月与每年扣费日期，支持多币种折算、系统到期提醒与 iCloud 同步。" />
+  <meta name="description" content="专为 macOS 打造的原生 SwiftUI 菜单栏订阅日历。839 KB 零 Electron 负担，支持多币种折算、系统到期通知与 iCloud Drive 无冲突同步。" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-:root {
-  --bg: #f6f6f8;
-  --surface: #ffffff;
-  --surface-subtle: #efeff3;
-  --ink: #141418;
-  --ink-muted: #555562;
-  --border: rgba(20, 20, 24, 0.09);
-  --accent: #f9632b;
-  --accent-hover: #e5521d;
-  --accent-soft: rgba(249, 99, 43, 0.12);
-  --monthly: #8b5cf6;
-  --yearly: #d99b00;
-
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-
-  /* Strict 3-size body scale below hero */
-  --text-heading: clamp(1.625rem, 2.5vw, 2.125rem);
-  --text-body: 1rem;
-  --text-sm: 0.875rem;
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-body {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: 1.6;
-  color: var(--ink);
-  background: var(--bg);
-  overflow-x: hidden;
-}
-
-.container {
-  width: min(1120px, calc(100% - 40px));
-  margin: 0 auto;
-}
-
-/* Header */
-.site-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 40;
-  padding: 18px 0;
-  background: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), padding 200ms var(--ease-out);
-}
-
-.site-header.is-scrolled {
-  padding: 12px 0;
-  background: rgba(246, 246, 248, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom-color: var(--border);
-}
-
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.brand-mark {
-  display: block;
-  flex-shrink: 0;
-}
-
-.brand-name {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-.nav-links a {
-  text-decoration: none;
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  transition: color 160ms var(--ease-out);
-}
-
-.nav-links a:hover {
-  color: var(--ink);
-}
-
-/* Hero bleeding seamlessly to y = 0 */
-.hero {
-  padding: 118px 0 72px;
-  background:
-    radial-gradient(62% 48% at 50% 0%, rgba(249, 99, 43, 0.11) 0%, rgba(249, 99, 43, 0) 72%),
-    linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
-}
-
-.hero-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.hero-title {
-  margin: 0;
-  max-width: 15ch;
-  font-size: clamp(2.5rem, 6vw, 4.75rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-
-.hero-subtitle {
-  margin: 22px 0 0;
-  max-width: 52ch;
-  font-size: var(--text-body);
-  color: var(--ink-muted);
-}
-
-.hero-action {
-  margin-top: 28px;
-}
-
-.cta-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 13px 26px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: var(--text-body);
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 10px 24px -8px rgba(249, 99, 43, 0.55);
-  transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
-}
-
-.cta-primary:hover {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 28px -8px rgba(249, 99, 43, 0.62);
-}
-
-.cta-primary:active {
-  transform: translateY(0);
-}
-
-/* Interactive macOS Menu Bar Stage */
-.stage-wrap {
-  width: 100%;
-  margin-top: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.stage-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-}
-
-.seg-btn {
-  border: 0;
-  background: transparent;
-  color: var(--ink-muted);
-  font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  padding: 6px 13px;
-  border-radius: 7px;
-  cursor: pointer;
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
-}
-
-.seg-btn.is-active {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.mac-stage {
-  width: 100%;
-  border-radius: 22px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  box-shadow: 0 28px 64px -24px rgba(15, 18, 28, 0.22);
-  background:
-    radial-gradient(80% 90% at 15% 15%, #e8eef7 0%, transparent 60%),
-    radial-gradient(70% 80% at 88% 82%, #f8e5db 0%, transparent 58%),
-    linear-gradient(145deg, #eceef3 0%, #e1e5ed 100%);
-  transition: background-color 220ms var(--ease-out);
-}
-
-.mac-stage[data-demo-theme="dark"] {
-  background:
-    radial-gradient(75% 85% at 18% 18%, #262e3d 0%, transparent 60%),
-    radial-gradient(65% 80% at 85% 85%, #37231e 0%, transparent 58%),
-    linear-gradient(145deg, #16181f 0%, #101217 100%);
-}
-
-.mac-menubar {
-  height: 36px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(20, 20, 24, 0.08);
-  font-size: var(--text-sm);
-  color: #18181b;
-}
-
-.mac-stage[data-demo-theme="dark"] .mac-menubar {
-  background: rgba(26, 28, 34, 0.78);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-  color: #f3f4f6;
-}
-
-.mac-menubar-left, .mac-menubar-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.mac-app-label {
-  font-weight: 700;
-}
-
-.mac-menu-item {
-  opacity: 0.78;
-}
-
-.mac-octo-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 24px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  transition: background-color 150ms var(--ease-out);
-}
-
-.mac-octo-trigger:hover,
-.mac-octo-trigger.is-open {
-  background: rgba(249, 99, 43, 0.16);
-  color: var(--accent);
-}
-
-.mac-clock {
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-}
-
-.stage-canvas {
-  padding: 28px 20px 38px;
-  display: flex;
-  justify-content: center;
-  min-height: 448px;
-  align-items: flex-start;
-}
-
-/* Octopus Popover Mockup */
-.octo-popover {
-  width: min(412px, 100%);
-  border-radius: 18px;
-  background: #f3f4f6;
-  border: 1px solid rgba(20, 20, 24, 0.08);
-  box-shadow: 0 24px 52px -12px rgba(15, 18, 28, 0.22);
-  padding: 12px 10px 11px;
-  text-align: left;
-  transform-origin: top center;
-  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), background-color 200ms var(--ease-out);
-}
-
-.octo-popover.is-hidden {
-  opacity: 0;
-  transform: translateY(-8px) scale(0.97);
-  pointer-events: none;
-}
-
-.mac-stage[data-demo-theme="dark"] .octo-popover {
-  background: #16171a;
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.55);
-}
-
-.pop-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2px 6px 10px;
-  gap: 8px;
-}
-
-.pop-header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pop-month {
-  font-size: var(--text-body);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #18181b;
-}
-
-.mac-stage[data-demo-theme="dark"] .pop-month {
-  color: #f3f4f6;
-}
-
-.pop-today-btn {
-  border: 1px solid rgba(20, 20, 24, 0.1);
-  background: #ffffff;
-  color: #18181b;
-  font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  padding: 2px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: border-color 150ms var(--ease-out);
-}
-
-.mac-stage[data-demo-theme="dark"] .pop-today-btn {
-  background: #26282d;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #f3f4f6;
-}
-
-.pop-nav-group {
-  display: inline-flex;
-  gap: 2px;
-}
-
-.pop-nav-btn {
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #71717a;
-  font-size: 1rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
-}
-
-.pop-nav-btn:hover {
-  background: rgba(20, 20, 24, 0.06);
-  color: #18181b;
-}
-
-.mac-stage[data-demo-theme="dark"] .pop-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-}
-
-.pop-add-btn {
-  width: 40px;
-  height: 26px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(249, 99, 43, 0.35);
-  transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
-}
-
-.pop-add-btn:hover {
-  background: var(--accent-hover);
-  transform: scale(1.03);
-}
-
-.pop-surface {
-  background: #ffffff;
-  border-radius: 14px;
-  border: 1px solid rgba(20, 20, 24, 0.06);
-  padding: 10px;
-}
-
-.mac-stage[data-demo-theme="dark"] .pop-surface {
-  background: #1e2024;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-.pop-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-  margin-bottom: 6px;
-}
-
-.pop-weekdays span {
-  text-align: center;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #71717a;
-  background: #f4f5f7;
-  border-radius: 6px;
-  padding: 3px 0;
-}
-
-.mac-stage[data-demo-theme="dark"] .pop-weekdays span {
-  background: rgba(255, 255, 255, 0.06);
-  color: #9ca3af;
-}
-
-.pop-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-}
-
-.day-cell {
-  position: relative;
-  height: 50px;
-  border-radius: 9px;
-  border: 1px solid transparent;
-  background: #f7f8fa;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding-top: 4px;
-  gap: 2px;
-  font-family: inherit;
-  cursor: default;
-  transition: border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
-}
-
-.mac-stage[data-demo-theme="dark"] .day-cell {
-  background: #26282d;
-}
-
-.day-cell.has-sub {
-  cursor: pointer;
-}
-
-.day-cell.has-sub:hover {
-  border-color: rgba(20, 20, 24, 0.18);
-  transform: translateY(-1px);
-}
-
-.mac-stage[data-demo-theme="dark"] .day-cell.has-sub:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-.day-cell.is-out {
-  background: repeating-linear-gradient(
-    -45deg,
-    #fafafa,
-    #fafafa 4px,
-    #f1f2f5 4px,
-    #f1f2f5 5px
-  );
-  opacity: 0.65;
-}
-
-.mac-stage[data-demo-theme="dark"] .day-cell.is-out {
-  background: repeating-linear-gradient(
-    -45deg,
-    #1c1e22,
-    #1c1e22 4px,
-    #23262c 4px,
-    #23262c 5px
-  );
-}
-
-.day-cell.is-today {
-  background: #fff1ea;
-  border-color: rgba(249, 99, 43, 0.45);
-}
-
-.mac-stage[data-demo-theme="dark"] .day-cell.is-today {
-  background: rgba(249, 99, 43, 0.18);
-  border-color: rgba(249, 99, 43, 0.65);
-}
-
-.day-cell.is-selected {
-  border-color: var(--accent);
-}
-
-.day-num {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: #52525b;
-}
-
-.mac-stage[data-demo-theme="dark"] .day-num {
-  color: #a1a1aa;
-}
-
-.day-cell.is-today .day-num {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.cycle-dots {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: flex;
-  gap: 2px;
-}
-
-.dot {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-}
-
-.dot-monthly { background: var(--monthly); }
-.dot-yearly { background: var(--yearly); }
-
-.sub-glyph {
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  color: #ffffff;
-  line-height: 1;
-}
-
-.pop-legend {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 9px;
-  padding: 0 2px;
-  font-size: 0.8125rem;
-  color: #71717a;
-}
-
-.pop-legend-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.pop-legend-right {
-  font-variant-numeric: tabular-nums;
-}
-
-.pop-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 6px 2px;
-  font-size: 0.8125rem;
-}
-
-.pop-detail-hint {
-  color: #52525b;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mac-stage[data-demo-theme="dark"] .pop-detail-hint {
-  color: #a1a1aa;
-}
-
-.pop-total {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.pop-total-label {
-  color: #71717a;
-}
-
-.pop-total-val {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: #18181b;
-}
-
-.mac-stage[data-demo-theme="dark"] .pop-total-val {
-  color: #f3f4f6;
-}
-
-/* Sections */
-.section {
-  padding: 88px 0;
-}
-
-h2 {
-  margin: 0;
-  font-size: var(--text-heading);
-  font-weight: 750;
-  line-height: 1.18;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-
-h3 {
-  margin: 0;
-  font-size: var(--text-body);
-  font-weight: 650;
-  color: var(--ink);
-}
-
-.body-prose {
-  margin: 14px 0 0;
-  max-width: 60ch;
-  font-size: var(--text-body);
-  color: var(--ink-muted);
-}
-
-/* Section 2: Split */
-.split-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 56px;
-  align-items: start;
-}
-
-.feature-list {
-  list-style: none;
-  margin: 32px 0 0;
-  padding: 0;
-  border-top: 1px solid var(--border);
-}
-
-.feature-list li {
-  padding: 20px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.feature-list p {
-  margin: 6px 0 0;
-  font-size: var(--text-body);
-  color: var(--ink-muted);
-}
-
-.inspector-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 24px;
-}
-
-.inspector-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-}
-
-.inspector-annual {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-
-.inspector-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.inspector-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.inspector-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.inspector-row-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.inspector-name {
-  font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.inspector-date {
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
-}
-
-.inspector-row-right {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
-.inspector-price {
-  font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.inspector-countdown {
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
-}
-
-.inspector-countdown.is-urgent {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* Section 3: Native dark architectural band */
-.section-native {
-  background: #14151a;
-  color: #f4f4f7;
-}
-
-.section-native h2,
-.section-native h3 {
-  color: #ffffff;
-}
-
-.section-native .body-prose {
-  color: #a8aab8;
-}
-
-.native-grid {
-  margin-top: 44px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.native-item {
-  padding: 28px 28px 0 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.native-item:nth-child(2),
-.native-item:nth-child(3) {
-  padding-left: 28px;
-}
-
-.native-item:last-child {
-  border-right: 0;
-  padding-right: 0;
-}
-
-.native-item p {
-  margin: 10px 0 0;
-  font-size: var(--text-body);
-  color: #a8aab8;
-}
-
-/* Section 4: Download */
-.section-download {
-  background:
-    radial-gradient(50% 60% at 50% 100%, rgba(249, 99, 43, 0.09) 0%, rgba(249, 99, 43, 0) 70%),
-    var(--bg);
-}
-
-.download-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.download-icon {
-  margin-bottom: 20px;
-  filter: drop-shadow(0 14px 24px rgba(232, 75, 28, 0.28));
-}
-
-.download-meta {
-  margin: 12px 0 28px;
-  font-size: var(--text-body);
-  color: var(--ink-muted);
-}
-
-.cta-large {
-  padding: 15px 32px;
-}
-
-.source-box {
-  width: min(760px, 100%);
-  margin-top: 40px;
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.source-box-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 16px;
-  border-bottom: 1px solid var(--border);
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
-}
-
-.copy-btn {
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 6px;
-  transition: opacity 150ms var(--ease-out);
-}
-
-.copy-btn:hover {
-  opacity: 0.75;
-}
-
-.source-code {
-  margin: 0;
-  padding: 14px 16px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  line-height: 1.55;
-  font-size: var(--text-sm);
-  color: var(--ink);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-/* Footer */
-.site-footer {
-  border-top: 1px solid var(--border);
-  padding: 28px 0;
-  background: var(--bg);
-}
-
-.footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
-}
-
-.footer-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.footer-brand strong {
-  color: var(--ink);
-}
-
-.footer-links {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.footer-links a {
-  color: var(--ink-muted);
-  text-decoration: none;
-  transition: color 150ms var(--ease-out);
-}
-
-.footer-links a:hover {
-  color: var(--ink);
-}
-
-/* Responsive */
-@media (max-width: 860px) {
-  .split-grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-
-  .native-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .native-item,
-  .native-item:nth-child(2),
-  .native-item:nth-child(3) {
-    padding: 24px 0;
-    border-right: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .native-item:last-child {
-    border-bottom: 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .container {
-    width: calc(100% - 28px);
-  }
-
-  .hero {
-    padding: 96px 0 56px;
-  }
-
-  .nav-links {
-    gap: 16px;
-  }
-
-  .mac-menu-item {
-    display: none;
-  }
-
-  .stage-canvas {
-    padding: 18px 10px 26px;
-    min-height: 410px;
-  }
-
-  .day-cell {
-    height: 44px;
-  }
-
-  .section {
-    padding: 64px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
+    :root {
+      --bg: #09090b;
+      --bg-elevated: #111115;
+      --bg-surface: #16171c;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f5f5f7;
+      --ink-muted: #989aa6;
+      --accent: #f9632b;
+      --accent-hover: #ff743f;
+      --accent-glow: rgba(249, 99, 43, 0.22);
+      --monthly: #a78bfa;
+      --yearly: #eab308;
+      --success: #34d399;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Strict 3-size body scale below hero */
+      --text-heading: clamp(1.625rem, 2.5vw, 2.125rem);
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-size: var(--text-body);
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: min(1140px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 16px 0;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), padding 180ms var(--ease-out);
+    }
+
+    .site-header.is-scrolled {
+      padding: 12px 0;
+      background: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      transition: color 150ms var(--ease-out);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    /* Hero: architectural grid + subtle top coral glow bleeding to y = 0 */
+    .hero {
+      position: relative;
+      padding: 122px 0 80px;
+      background:
+        radial-gradient(56% 42% at 50% 0%, rgba(249, 99, 43, 0.16) 0%, rgba(249, 99, 43, 0) 72%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-title {
+      margin: 0;
+      max-width: 16ch;
+      font-size: clamp(2.625rem, 6.2vw, 4.75rem);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+
+    .hero-subtitle {
+      margin: 22px 0 0;
+      max-width: 56ch;
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    .hero-actions {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 26px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: var(--text-body);
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 12px 32px -8px rgba(249, 99, 43, 0.6);
+      transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .cta-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 16px 36px -8px rgba(249, 99, 43, 0.72);
+    }
+
+    .hero-cli {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 100%;
+      padding: 8px 12px 8px 16px;
+      border-radius: 10px;
+      background: rgba(22, 23, 28, 0.9);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .hero-cli-cmd {
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .cli-prompt {
+      color: var(--accent);
+      margin-right: 6px;
+      user-select: none;
+    }
+
+    .copy-inline {
+      border: 0;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .copy-inline:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Interactive Technical Workbench */
+    .workbench-wrap {
+      width: 100%;
+      margin-top: 48px;
+    }
+
+    .workbench-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-bottom: 0;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .workbench-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .win-dots {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .win-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      display: block;
+    }
+
+    .workbench-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 8px;
+      background: #0a0a0d;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .seg-btn.is-active {
+      background: #23252d;
+      color: #ffffff;
+    }
+
+    .workbench-body {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      border: 1px solid var(--border-strong);
+      border-radius: 0 0 16px 16px;
+      overflow: hidden;
+      background: #0d0e12;
+      box-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.75);
+      text-align: left;
+    }
+
+    /* Left pane: Simulated macOS Menu Bar + Live Popover */
+    .stage-pane {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(65% 65% at 50% 45%, rgba(249, 99, 43, 0.11) 0%, transparent 72%),
+        #0b0c10;
+      border-right: 1px solid var(--border);
+    }
+
+    .stage-pane[data-demo-theme="light"] {
+      background:
+        radial-gradient(75% 75% at 25% 25%, #e7edf7 0%, transparent 60%),
+        radial-gradient(65% 70% at 85% 85%, #f6e4da 0%, transparent 60%),
+        #e5e8ef;
+    }
+
+    .mac-menubar {
+      height: 36px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(20, 21, 26, 0.86);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: var(--text-sm);
+      color: #e4e4e7;
+    }
+
+    .stage-pane[data-demo-theme="light"] .mac-menubar {
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom-color: rgba(20, 20, 24, 0.08);
+      color: #18181b;
+    }
+
+    .mac-left, .mac-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mac-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .mac-trigger.is-open,
+    .mac-trigger:hover {
+      background: rgba(249, 99, 43, 0.2);
+      color: var(--accent);
+    }
+
+    .mac-clock {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    .stage-canvas {
+      padding: 26px 20px 30px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 430px;
+    }
+
+    /* Popover */
+    .octo-popover {
+      width: min(396px, 100%);
+      border-radius: 16px;
+      background: #16171a;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+      padding: 11px 9px 10px;
+      transform-origin: top center;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .octo-popover.is-hidden {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .stage-pane[data-demo-theme="light"] .octo-popover {
+      background: #f3f4f6;
+      border-color: rgba(20, 20, 24, 0.08);
+      box-shadow: 0 22px 48px -12px rgba(15, 18, 28, 0.22);
+    }
+
+    .pop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 5px 9px;
+      gap: 8px;
+    }
+
+    .pop-header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pop-month {
+      font-size: var(--text-body);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f3f4f6;
+    }
+
+    .stage-pane[data-demo-theme="light"] .pop-month {
+      color: #18181b;
+    }
+
+    .pop-today-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #26282d;
+      color: #f3f4f6;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .stage-pane[data-demo-theme="light"] .pop-today-btn {
+      background: #ffffff;
+      border-color: rgba(20, 20, 24, 0.1);
+      color: #18181b;
+    }
+
+    .pop-nav-btn {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .pop-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .stage-pane[data-demo-theme="light"] .pop-nav-btn:hover {
+      background: rgba(20, 20, 24, 0.07);
+      color: #18181b;
+    }
+
+    .pop-add-btn {
+      width: 38px;
+      height: 25px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1.125rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .pop-surface {
+      background: #1e2024;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 9px;
+    }
+
+    .stage-pane[data-demo-theme="light"] .pop-surface {
+      background: #ffffff;
+      border-color: rgba(20, 20, 24, 0.06);
+    }
+
+    .pop-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .pop-weekdays span {
+      text-align: center;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #9ca3af;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      padding: 3px 0;
+    }
+
+    .stage-pane[data-demo-theme="light"] .pop-weekdays span {
+      background: #f4f5f7;
+      color: #71717a;
+    }
+
+    .pop-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      position: relative;
+      height: 48px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: #26282d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 4px;
+      gap: 2px;
+      font-family: inherit;
+      cursor: default;
+      transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .stage-pane[data-demo-theme="light"] .day-cell {
+      background: #f7f8fa;
+    }
+
+    .day-cell.has-sub {
+      cursor: pointer;
+    }
+
+    .day-cell.has-sub:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .stage-pane[data-demo-theme="light"] .day-cell.has-sub:hover {
+      border-color: rgba(20, 20, 24, 0.2);
+    }
+
+    .day-cell.is-out {
+      background: repeating-linear-gradient(-45deg, #1b1d21, #1b1d21 4px, #22252b 4px, #22252b 5px);
+      opacity: 0.55;
+    }
+
+    .stage-pane[data-demo-theme="light"] .day-cell.is-out {
+      background: repeating-linear-gradient(-45deg, #fafafa, #fafafa 4px, #f0f1f4 4px, #f0f1f4 5px);
+      opacity: 0.7;
+    }
+
+    .day-cell.is-today {
+      background: rgba(249, 99, 43, 0.18);
+      border-color: rgba(249, 99, 43, 0.65);
+    }
+
+    .stage-pane[data-demo-theme="light"] .day-cell.is-today {
+      background: #fff1ea;
+      border-color: rgba(249, 99, 43, 0.45);
+    }
+
+    .day-cell.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .day-num {
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      line-height: 1;
+      color: #a1a1aa;
+    }
+
+    .stage-pane[data-demo-theme="light"] .day-num {
+      color: #52525b;
+    }
+
+    .day-cell.is-today .day-num {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cycle-dots {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: flex;
+      gap: 2px;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-monthly { background: var(--monthly); }
+    .dot-yearly { background: var(--yearly); }
+
+    .sub-glyph {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8125rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .pop-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.8125rem;
+      color: #9ca3af;
+    }
+
+    .pop-legend-left {
+      display: flex;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pop-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 5px 1px;
+      font-size: 0.8125rem;
+    }
+
+    .pop-hint {
+      color: #9ca3af;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-pane[data-demo-theme="light"] .pop-hint {
+      color: #52525b;
+    }
+
+    .pop-total {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pop-total-label {
+      color: #71717a;
+    }
+
+    .pop-total-val {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+
+    .stage-pane[data-demo-theme="light"] .pop-total-val {
+      color: #18181b;
+    }
+
+    /* Right pane: Live Inspector (sync / notification / upcoming state) */
+    .telemetry-pane {
+      display: flex;
+      flex-direction: column;
+      background: #0e0f13;
+    }
+
+    .telemetry-section {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .telemetry-section:last-child {
+      border-bottom: 0;
+      flex: 1;
+    }
+
+    .telemetry-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .telemetry-sub {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .selected-detail {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .selected-detail strong {
+      color: var(--ink);
+    }
+
+    .code-snippet {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: #09090b;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: #d4d4d8;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .code-k { color: #93c5fd; }
+    .code-s { color: #86efac; }
+    .code-n { color: #fdba74; }
+
+    .upcoming-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .upcoming-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: var(--text-sm);
+    }
+
+    .upcoming-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .upcoming-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .upcoming-name {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .upcoming-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+
+    .upcoming-days {
+      color: var(--ink-muted);
+    }
+
+    .upcoming-days.is-urgent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Sections */
+    .section {
+      padding: 92px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--text-heading);
+      font-weight: 750;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 650;
+      color: #ffffff;
+    }
+
+    .body-prose {
+      margin: 14px 0 0;
+      max-width: 60ch;
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    /* Section 2: Hairline Feature Matrix (t3.codes / orca.dev architectural grid) */
+    .feature-matrix {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+
+    .matrix-cell {
+      padding: 28px 26px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.015) 0%, transparent 100%);
+    }
+
+    .matrix-cell p {
+      margin: 10px 0 0;
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    /* Section 3: Technical Architecture & Local-First Data */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 52px;
+      align-items: start;
+    }
+
+    .arch-points {
+      list-style: none;
+      margin: 28px 0 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .arch-points li {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    .arch-points strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .code-panel {
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+    }
+
+    .code-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #0c0d11;
+    }
+
+    .code-panel-body {
+      margin: 0;
+      padding: 18px 20px;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.65;
+      color: #e4e4e7;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Section 4: Focused Download */
+    .section-download {
+      border-bottom: 0;
+      background: radial-gradient(55% 65% at 50% 100%, rgba(249, 99, 43, 0.12) 0%, transparent 72%);
+    }
+
+    .download-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .download-icon {
+      margin-bottom: 20px;
+      filter: drop-shadow(0 14px 28px rgba(249, 99, 43, 0.35));
+    }
+
+    .download-meta {
+      margin: 12px 0 28px;
+      color: var(--ink-muted);
+      font-size: var(--text-body);
+    }
+
+    .install-card {
+      width: min(760px, 100%);
+      margin-top: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .install-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .install-code {
+      margin: 0;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-brand strong {
+      color: var(--ink);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 150ms var(--ease-out);
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .workbench-body {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-pane {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .feature-matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .arch-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        width: calc(100% - 28px);
+      }
+
+      .hero {
+        padding: 96px 0 60px;
+      }
+
+      .nav-links {
+        gap: 16px;
+      }
+
+      .stage-canvas {
+        padding: 18px 10px 24px;
+        min-height: 390px;
+      }
+
+      .day-cell {
+        height: 44px;
+      }
+
+      .section {
+        padding: 64px 0;
+      }
+
+      .hero-cli {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Octopus 首页">
-        <svg class="brand-mark" viewBox="0 0 128 128" width="32" height="32" aria-hidden="true">
+        <svg viewBox="0 0 128 128" width="30" height="30" aria-hidden="true">
           <defs>
-            <linearGradient id="octoGradNav" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="octoNav" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#FF7A3D"/>
               <stop offset="100%" stop-color="#E84B1C"/>
             </linearGradient>
           </defs>
-          <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#octoGradNav)"/>
+          <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#octoNav)"/>
           <g transform="translate(64 64) scale(0.92) translate(-64 -64)">
             <path d="M 64 23 C 86 23, 95 36, 94 51 C 93 62, 86 70, 80 73 L 48 73 C 42 70, 35 62, 34 51 C 33 36, 42 23, 64 23 Z" fill="#FFFFFF"/>
             <g fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1055,113 +1107,144 @@ h3 {
       </a>
 
       <nav class="nav-links" aria-label="主导航">
-        <a href="#playground">在线体验</a>
-        <a href="#features">核心能力</a>
-        <a href="#download">下载应用</a>
+        <a href="#workbench">交互演示</a>
+        <a href="#capabilities">核心能力</a>
+        <a href="#architecture">本地优先</a>
+        <a href="#download">下载</a>
       </nav>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero: Centered monumental headline + wide interactive macOS menu bar stage -->
+    <!-- Hero -->
     <section class="hero">
       <div class="container hero-inner">
-        <h1 class="hero-title">每一笔会员订阅，都在菜单栏一目了然</h1>
-        <p class="hero-subtitle">专为 macOS 打造的原生订阅日历，点击菜单栏章鱼图标即可查看整月扣费日、折算多币种开销并提前收到续费提醒。</p>
-        <div class="hero-action">
-          <a class="cta-primary" href="#download">
+        <h1 class="hero-title">把订阅账单放进 macOS 菜单栏</h1>
+        <p class="hero-subtitle">原生 SwiftUI 编写的轻量菜单栏订阅日历。839 KB 零 Electron 负担，点击章鱼图标即可查看整月扣费日、折算多币种开销并提前收到系统提醒。</p>
+
+        <div class="hero-actions">
+          <a class="cta-primary" href="downloads/Octopus-1.0.0-macOS.zip" download="Octopus-1.0.0-macOS.zip">
             <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
               <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>下载 Octopus for macOS</span>
+            <span>下载 Octopus 1.0.0 · macOS</span>
           </a>
+
+          <div class="hero-cli">
+            <span class="hero-cli-cmd"><span class="cli-prompt">$</span><span id="heroCmd">git clone https://github.com/zuyu-ultra/octopus.git &amp;&amp; cd octopus &amp;&amp; ./scripts/build-app.sh release</span></span>
+            <button type="button" class="copy-inline" id="copyHeroBtn">复制</button>
+          </div>
         </div>
 
-        <!-- Wide Interactive macOS Menu Bar Stage -->
-        <div class="stage-wrap" id="playground" aria-label="Octopus 交互式演示">
-          <div class="stage-controls">
-            <div class="segmented" role="radiogroup" aria-label="切换演示外观">
-              <button type="button" class="seg-btn is-active" data-theme-toggle="light" aria-pressed="true">浅色外观</button>
-              <button type="button" class="seg-btn" data-theme-toggle="dark" aria-pressed="false">深色外观</button>
+        <!-- Full-Width Technical Workbench -->
+        <div class="workbench-wrap" id="workbench">
+          <div class="workbench-bar">
+            <div class="workbench-bar-left">
+              <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Octopus.app 交互工作台 · 点击任意带图标日期查看实时状态</span>
             </div>
-            <div class="segmented" role="radiogroup" aria-label="切换主汇总币种">
-              <button type="button" class="seg-btn is-active" data-currency-toggle="CNY" aria-pressed="true">CNY ¥</button>
-              <button type="button" class="seg-btn" data-currency-toggle="USD" aria-pressed="false">USD $</button>
-              <button type="button" class="seg-btn" data-currency-toggle="HKD" aria-pressed="false">HKD</button>
+            <div class="workbench-controls">
+              <div class="segmented" role="radiogroup" aria-label="切换浮层外观">
+                <button type="button" class="seg-btn is-active" data-theme-toggle="dark" aria-pressed="true">深色</button>
+                <button type="button" class="seg-btn" data-theme-toggle="light" aria-pressed="false">浅色</button>
+              </div>
+              <div class="segmented" role="radiogroup" aria-label="切换主汇总币种">
+                <button type="button" class="seg-btn is-active" data-currency-toggle="CNY" aria-pressed="true">CNY</button>
+                <button type="button" class="seg-btn" data-currency-toggle="USD" aria-pressed="false">USD</button>
+                <button type="button" class="seg-btn" data-currency-toggle="HKD" aria-pressed="false">HKD</button>
+              </div>
             </div>
           </div>
 
-          <div class="mac-stage" data-demo-theme="light" id="macStage">
-            <!-- Simulated macOS Menu Bar -->
-            <div class="mac-menubar">
-              <div class="mac-menubar-left">
-                <span class="mac-apple" aria-hidden="true"></span>
-                <span class="mac-app-label">Finder</span>
-                <span class="mac-menu-item">文件</span>
-                <span class="mac-menu-item">编辑</span>
-                <span class="mac-menu-item">显示</span>
+          <div class="workbench-body">
+            <!-- Left: Live macOS Menu Bar + Popover -->
+            <div class="stage-pane" id="stagePane" data-demo-theme="dark">
+              <div class="mac-menubar">
+                <div class="mac-left">
+                  <span aria-hidden="true"></span>
+                  <strong>Finder</strong>
+                </div>
+                <div class="mac-right">
+                  <button type="button" class="mac-trigger is-open" id="octoTrigger" aria-expanded="true" title="点击展开或收起 Octopus 浮层">
+                    <svg viewBox="0 0 100 100" width="16" height="16" aria-hidden="true">
+                      <mask id="octoMask">
+                        <rect width="100" height="100" fill="white"/>
+                        <ellipse cx="38.5" cy="44" rx="5.2" ry="6.2" fill="black"/>
+                        <ellipse cx="61.5" cy="44" rx="5.2" ry="6.2" fill="black"/>
+                      </mask>
+                      <g mask="url(#octoMask)" fill="currentColor">
+                        <path d="M 50 11 C 74 11, 84 25, 83 41 C 82 53, 74 62, 68 65 L 32 65 C 26 62, 18 53, 17 41 C 16 25, 26 11, 50 11 Z"/>
+                      </g>
+                      <g fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round">
+                        <path d="M 30 60 C 18 65, 8 69, 7 56"/>
+                        <path d="M 36 63 C 30 81, 15 90, 13 79"/>
+                        <path d="M 44 64 C 44 82, 37 93, 31 90"/>
+                        <path d="M 56 64 C 56 82, 63 93, 69 90"/>
+                        <path d="M 64 63 C 70 81, 85 90, 87 79"/>
+                        <path d="M 70 60 C 82 65, 92 69, 93 56"/>
+                      </g>
+                    </svg>
+                  </button>
+                  <span class="mac-clock">Nov 28 23:55</span>
+                </div>
               </div>
-              <div class="mac-menubar-right">
-                <button type="button" class="mac-octo-trigger is-open" id="octoTrigger" aria-expanded="true" title="点击展开或收起 Octopus 浮层">
-                  <svg viewBox="0 0 100 100" width="17" height="17" aria-hidden="true">
-                    <mask id="octoMenuMask">
-                      <rect width="100" height="100" fill="white"/>
-                      <ellipse cx="38.5" cy="44" rx="5.2" ry="6.2" fill="black"/>
-                      <ellipse cx="61.5" cy="44" rx="5.2" ry="6.2" fill="black"/>
-                    </mask>
-                    <g mask="url(#octoMenuMask)" fill="currentColor">
-                      <path d="M 50 11 C 74 11, 84 25, 83 41 C 82 53, 74 62, 68 65 L 32 65 C 26 62, 18 53, 17 41 C 16 25, 26 11, 50 11 Z"/>
-                    </g>
-                    <g fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round">
-                      <path d="M 30 60 C 18 65, 8 69, 7 56"/>
-                      <path d="M 36 63 C 30 81, 15 90, 13 79"/>
-                      <path d="M 44 64 C 44 82, 37 93, 31 90"/>
-                      <path d="M 56 64 C 56 82, 63 93, 69 90"/>
-                      <path d="M 64 63 C 70 81, 85 90, 87 79"/>
-                      <path d="M 70 60 C 82 65, 92 69, 93 56"/>
-                    </g>
-                  </svg>
-                </button>
-                <span class="mac-clock" id="macClock">11月28日 周六 15:52</span>
-              </div>
-            </div>
 
-            <!-- Interactive Octopus Popover -->
-            <div class="stage-canvas">
-              <div class="octo-popover" id="octoPopover">
-                <div class="pop-header">
-                  <div class="pop-header-left">
-                    <strong class="pop-month" id="popMonthTitle">November, 2026</strong>
-                    <button type="button" class="pop-today-btn" id="popTodayBtn">Today</button>
-                    <div class="pop-nav-group">
+              <div class="stage-canvas">
+                <div class="octo-popover" id="octoPopover">
+                  <div class="pop-header">
+                    <div class="pop-header-left">
+                      <strong class="pop-month" id="popMonthTitle">November, 2026</strong>
+                      <button type="button" class="pop-today-btn" id="popTodayBtn">Today</button>
                       <button type="button" class="pop-nav-btn" id="popPrevBtn" aria-label="上个月">‹</button>
                       <button type="button" class="pop-nav-btn" id="popNextBtn" aria-label="下个月">›</button>
                     </div>
+                    <button type="button" class="pop-add-btn" id="popAddHint" aria-label="新增订阅提示">+</button>
                   </div>
-                  <button type="button" class="pop-add-btn" id="popAddHint" aria-label="查看即将到期汇总">+</button>
-                </div>
 
-                <div class="pop-surface">
-                  <div class="pop-weekdays" aria-hidden="true">
-                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-                  </div>
-                  <div class="pop-grid" id="popGrid"></div>
-                  <div class="pop-legend">
-                    <div class="pop-legend-left">
-                      <span class="legend-item"><i class="dot dot-monthly"></i>按月</span>
-                      <span class="legend-item"><i class="dot dot-yearly"></i>按年</span>
+                  <div class="pop-surface">
+                    <div class="pop-weekdays" aria-hidden="true">
+                      <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
                     </div>
-                    <div class="pop-legend-right" id="popCountText">8 项订阅 · 本月新增 3</div>
+                    <div class="pop-grid" id="popGrid"></div>
+                    <div class="pop-legend">
+                      <div class="pop-legend-left">
+                        <span class="legend-item"><i class="dot dot-monthly"></i>按月</span>
+                        <span class="legend-item"><i class="dot dot-yearly"></i>按年</span>
+                      </div>
+                      <div id="popCountText">8 项订阅 · 本月新增 3</div>
+                    </div>
                   </div>
-                </div>
 
-                <div class="pop-footer">
-                  <div class="pop-detail-hint" id="popSelectedInfo">点击带图标日期查看当天扣费详情</div>
-                  <div class="pop-total">
-                    <span class="pop-total-label">月均总计</span>
-                    <strong class="pop-total-val" id="popMonthlyTotal">¥1,164.08</strong>
+                  <div class="pop-footer">
+                    <div class="pop-hint" id="popHint">点击日期联动右侧状态面板</div>
+                    <div class="pop-total">
+                      <span class="pop-total-label">月均总计</span>
+                      <strong class="pop-total-val" id="popMonthlyTotal">¥1,175.29</strong>
+                    </div>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Right: Live State & Upcoming Inspector -->
+            <div class="telemetry-pane">
+              <div class="telemetry-section">
+                <div class="telemetry-title">
+                  <span>选中账单与通知调度</span>
+                  <span class="telemetry-sub" id="telemetryDate">11月20日</span>
+                </div>
+                <div class="selected-detail" id="selectedDetail">
+                  <strong>ChatGPT Plus</strong> · 每月 20 日扣费 $20.00，提前 1 天 09:00 触发本地系统通知。
+                </div>
+                <pre class="code-snippet" id="selectedJson"></pre>
+              </div>
+
+              <div class="telemetry-section">
+                <div class="telemetry-title">
+                  <span>未来 30 天即将扣费</span>
+                  <span class="telemetry-sub" id="annualTotalText">年计 ¥14,103.51</span>
+                </div>
+                <div class="upcoming-list" id="upcomingList"></div>
               </div>
             </div>
           </div>
@@ -1169,75 +1252,79 @@ h3 {
       </div>
     </section>
 
-    <!-- Section 2: Asymmetric editorial narrative + live upcoming renewal & currency inspector -->
-    <section class="section section-split" id="features">
-      <div class="container split-grid">
-        <div class="split-copy">
-          <h2>不再等到扣费短信才想起续费</h2>
-          <p class="body-prose">订阅散落在 Apple ID、信用卡与各大平台，很容易忘记哪天到期、哪天刷新。Octopus 把所有周期账单收拢进桌面顶部的一方月历里，随点随看，用完即收。</p>
+    <!-- Section 2: Hairline Technical Matrix -->
+    <section class="section" id="capabilities">
+      <div class="container">
+        <h2>为高频订阅者打磨的工程细节</h2>
+        <p class="body-prose">不堆砌无关的财务报表，只把「什么时候扣费、扣多少钱、提前提醒我、多台 Mac 同步」四件事做到可靠。</p>
 
-          <ul class="feature-list">
-            <li>
-              <h3>精确推算月末与闰年账单日</h3>
-              <p>每月 31 号的订阅在 2 月自动对齐 28/29 号，跨年与闰年续费不错位，单日多项扣费清晰合并呈现。</p>
-            </li>
-            <li>
-              <h3>多币种折算与自定义汇率</h3>
-              <p>同时记录人民币、美元、港币、日元等 8 种常见币种，按你的自定义汇率实时换算月均与全年总支出。</p>
-            </li>
-            <li>
-              <h3>内置 29 个常见品牌与域名图标</h3>
-              <p>覆盖 Netflix、Claude、ChatGPT、Cursor、iCloud+、B站与网易云等常用服务，也支持输入网站域名自动拉取图标。</p>
-            </li>
+        <div class="feature-matrix">
+          <article class="matrix-cell">
+            <h3>月末与闰年精确推算</h3>
+            <p>每月 31 号的账单在 2 月自动对齐 28/29 号，跨年与闰年续费不错位，单日多订阅自动折叠展示。</p>
+          </article>
+          <article class="matrix-cell">
+            <h3>8 种币种与自定义汇率</h3>
+            <p>支持 CNY、USD、HKD、EUR、JPY、GBP、TWD、SGD 混合记账，随时按主币种折算月均与全年开销。</p>
+          </article>
+          <article class="matrix-cell">
+            <h3>29+ 品牌与域名图标缓存</h3>
+            <p>内置 Claude、ChatGPT、Cursor、Netflix、iCloud+、B站、网易云等模板，输入域名自动拉取并本地缓存 Favicon。</p>
+          </article>
+          <article class="matrix-cell">
+            <h3>原生 UserNotifications 提醒</h3>
+            <p>支持全局提前 0、1、3、7 天或单条订阅独立设置与静音，变更订阅时自动重算本地通知队列。</p>
+          </article>
+          <article class="matrix-cell">
+            <h3>iCloud Drive 无冲突同步</h3>
+            <p>通过 NSFileCoordinator 协调读写同步文件，结合时间戳与删除墓碑合并多台 Mac 数据，断网自动降级本地。</p>
+          </article>
+          <article class="matrix-cell">
+            <h3>开机自启与 JSON 无损备份</h3>
+            <p>集成 SMAppService 一键开启登录自启，支持浅色、深色与跟随系统外观，随时导出或合并导入 JSON。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Local-First Architecture -->
+    <section class="section" id="architecture">
+      <div class="container arch-grid">
+        <div>
+          <h2>本地优先，不需要再为管理订阅而付费订阅</h2>
+          <p class="body-prose">所有数据以可读的 JSON 保存在你的 Mac 与 iCloud Drive 中，无账号体系、无云端追踪、无后台常驻浏览器内核。</p>
+
+          <ul class="arch-points">
+            <li><strong>纯原生 SwiftUI 架构：</strong>业务引擎 OctopusCore 与界面完全解耦，核心日期、汇率、提醒与冲突合并逻辑均覆盖自动化单元测试。</li>
+            <li><strong>可审计的数据文件：</strong>本地数据存放在 Application Support/Octopus/data.json，随时可用任意编辑器查看或纳入你的备份体系。</li>
+            <li><strong>完整源码开放：</strong>你可以直接下载签名的 macOS 安装包，也可以克隆仓库用一行脚本在本地自行编译打包。</li>
           </ul>
         </div>
 
-        <aside class="inspector-panel" aria-label="未来 30 天即将到期预览">
-          <div class="inspector-head">
-            <h3>未来 30 天即将扣费</h3>
-            <span class="inspector-annual" id="inspectorAnnual">预计全年 ¥13,968.96</span>
+        <div class="code-panel">
+          <div class="code-panel-head">
+            <div class="segmented" role="tablist" aria-label="切换技术说明">
+              <button type="button" class="seg-btn is-active" data-code-tab="schema" aria-selected="true">data.json</button>
+              <button type="button" class="seg-btn" data-code-tab="sync" aria-selected="false">iCloud 合并</button>
+              <button type="button" class="seg-btn" data-code-tab="build" aria-selected="false">本地构建</button>
+            </div>
           </div>
-          <div class="inspector-list" id="inspectorList"></div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- Section 3: Architectural dark contrast band for native macOS capabilities -->
-    <section class="section section-native">
-      <div class="container">
-        <div class="native-header">
-          <h2>为 macOS 原生体验而写，轻巧常驻后台</h2>
-          <p class="body-prose">基于 Swift 与 SwiftUI 原生开发，无 Electron 内存开销，也不占据 Dock 栏位，完整融入你的 macOS 系统工作流。</p>
-        </div>
-
-        <div class="native-grid">
-          <article class="native-item">
-            <h3>系统级到期提醒通知</h3>
-            <p>接入原生 UserNotifications，支持全局提前 1、3、7 天或按单条订阅自定义提醒时刻，也可随时发送测试通知确认权限。</p>
-          </article>
-          <article class="native-item">
-            <h3>iCloud Drive 跨设备同步</h3>
-            <p>使用 NSFileCoordinator 协调读写 iCloud Drive 数据文件，基于记录时间戳与删除墓碑无冲突合并多台 Mac，离线自动降级本地。</p>
-          </article>
-          <article class="native-item">
-            <h3>开机自启与 JSON 无损备份</h3>
-            <p>集成 SMAppService 一键开启登录自启，支持浅色、深色与跟随系统外观切换，并提供标准 JSON 导出与合并/覆盖导入。</p>
-          </article>
+          <pre class="code-panel-body" id="archCodeBody"></pre>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: Focused Download Stage -->
+    <!-- Section 4: Download -->
     <section class="section section-download" id="download">
       <div class="container download-inner">
-        <svg class="download-icon" viewBox="0 0 128 128" width="84" height="84" aria-hidden="true">
+        <svg class="download-icon" viewBox="0 0 128 128" width="80" height="80" aria-hidden="true">
           <defs>
-            <linearGradient id="octoGradDl" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="octoDl" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#FF7A3D"/>
               <stop offset="100%" stop-color="#E84B1C"/>
             </linearGradient>
           </defs>
-          <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#octoGradDl)"/>
+          <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#octoDl)"/>
           <g transform="translate(64 64) scale(0.92) translate(-64 -64)">
             <path d="M 64 23 C 86 23, 95 36, 94 51 C 93 62, 86 70, 80 73 L 48 73 C 42 70, 35 62, 34 51 C 33 36, 42 23, 64 23 Z" fill="#FFFFFF"/>
             <g fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1253,22 +1340,23 @@ h3 {
           </g>
         </svg>
 
-        <h2>把所有会员账单放进你的菜单栏</h2>
-        <p class="download-meta">适用于 macOS 14 Sonoma 及以上版本 · Apple Silicon 原生构建 · 版本 1.0.0</p>
+        <h2>立即开始使用 Octopus</h2>
+        <p class="download-meta">支持 macOS 14 Sonoma 及以上版本 · Apple Silicon 原生构建 · 1.0.0（839 KB）</p>
 
-        <a class="cta-primary cta-large" href="downloads/Octopus-1.0.0-macOS.zip" download="Octopus-1.0.0-macOS.zip">
+        <a class="cta-primary" href="downloads/Octopus-1.0.0-macOS.zip" download="Octopus-1.0.0-macOS.zip">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
             <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>下载 Octopus 1.0.0 (.zip)</span>
+          <span>下载 Octopus-1.0.0-macOS.zip</span>
         </a>
 
-        <div class="source-box">
-          <div class="source-box-head">
-            <span>或者从源码自行编译安装</span>
-            <button type="button" class="copy-btn" id="copyCmdBtn">复制命令</button>
+        <div class="install-card">
+          <div class="install-head">
+            <span>解压后拖入 /Applications，或用终端从源码编译运行</span>
+            <button type="button" class="copy-inline" id="copyBottomBtn">复制命令</button>
           </div>
-          <pre class="source-code"><code id="buildCmd">git clone https://github.com/zuyu-ultra/octopus.git &amp;&amp; cd octopus &amp;&amp; ./scripts/build-app.sh release &amp;&amp; open build/Octopus.app</code></pre>
+          <pre class="install-code" id="bottomCmd">git clone https://github.com/zuyu-ultra/octopus.git
+cd octopus &amp;&amp; ./scripts/build-app.sh release &amp;&amp; open build/Octopus.app</pre>
         </div>
       </div>
     </section>
@@ -1278,284 +1366,340 @@ h3 {
     <div class="container footer-inner">
       <div class="footer-brand">
         <strong>Octopus</strong>
-        <span>macOS 菜单栏订阅日历</span>
+        <span>macOS 原生菜单栏订阅日历</span>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/zuyu-ultra/octopus" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
-        <a href="#download">下载安装包</a>
+        <a href="https://github.com/zuyu-ultra/octopus" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="downloads/Octopus-1.0.0-macOS.zip" download="Octopus-1.0.0-macOS.zip">直接下载</a>
       </div>
     </div>
   </footer>
 
   <script>
-(() => {
-  const RATES_PER_USD = { USD: 1, CNY: 7.25, HKD: 7.78 };
-  const SYMBOLS = { USD: "$", CNY: "¥", HKD: "HK$" };
+    (() => {
+      const RATES_PER_USD = { USD: 1, CNY: 7.25, HKD: 7.78 };
+      const SYMBOLS = { USD: "$", CNY: "¥", HKD: "HK$" };
 
-  const SUBSCRIPTIONS = [
-    { id: "netflix", name: "Netflix", glyph: "N", color: "#E50914", day: 2, amount: 15.49, currency: "USD", cycle: "monthly", isNew: false },
-    { id: "claude", name: "Claude Pro", glyph: "C", color: "#D97757", day: 4, amount: 20.0, currency: "USD", cycle: "monthly", isNew: true },
-    { id: "adobe", name: "Adobe CC", glyph: "A", color: "#FF0000", day: 7, amount: 54.99, currency: "USD", cycle: "monthly", isNew: false },
-    { id: "icloud", name: "iCloud+ 2TB", glyph: "i", color: "#18181B", day: 12, amount: 68.0, currency: "CNY", cycle: "monthly", isNew: false },
-    { id: "cursor", name: "Cursor Pro", glyph: "⌘", color: "#27272A", day: 15, amount: 20.0, currency: "USD", cycle: "monthly", isNew: true },
-    { id: "chatgpt", name: "ChatGPT Plus", glyph: "✦", color: "#10A37F", day: 20, amount: 20.0, currency: "USD", cycle: "monthly", isNew: false },
-    { id: "slack", name: "Slack Pro", glyph: "#", color: "#4A154B", day: 25, amount: 87.0, currency: "USD", cycle: "yearly", month: 10, isNew: true },
-    { id: "figma", name: "Figma", glyph: "F", color: "#A259FF", day: 28, amount: 15.0, currency: "USD", cycle: "monthly", isNew: false }
-  ];
+      const SUBSCRIPTIONS = [
+        { id: "netflix", name: "Netflix", glyph: "N", color: "#E50914", day: 2, amount: 15.49, currency: "USD", cycle: "monthly", reminderDays: 1, isNew: false },
+        { id: "claude", name: "Claude Pro", glyph: "C", color: "#D97757", day: 4, amount: 20.0, currency: "USD", cycle: "monthly", reminderDays: 1, isNew: true },
+        { id: "adobe", name: "Adobe CC", glyph: "A", color: "#FF0000", day: 7, amount: 54.99, currency: "USD", cycle: "monthly", reminderDays: 3, isNew: false },
+        { id: "icloud", name: "iCloud+ 2TB", glyph: "i", color: "#27272A", day: 12, amount: 68.0, currency: "CNY", cycle: "monthly", reminderDays: 1, isNew: false },
+        { id: "cursor", name: "Cursor Pro", glyph: "⌘", color: "#3F3F46", day: 15, amount: 20.0, currency: "USD", cycle: "monthly", reminderDays: 1, isNew: true },
+        { id: "chatgpt", name: "ChatGPT Plus", glyph: "✦", color: "#10A37F", day: 20, amount: 20.0, currency: "USD", cycle: "monthly", reminderDays: 1, isNew: false },
+        { id: "slack", name: "Slack Pro", glyph: "#", color: "#6D28D9", day: 25, amount: 87.0, currency: "USD", cycle: "yearly", month: 10, reminderDays: 7, isNew: true },
+        { id: "figma", name: "Figma", glyph: "F", color: "#A259FF", day: 28, amount: 15.0, currency: "USD", cycle: "monthly", reminderDays: 1, isNew: false }
+      ];
 
-  const MONTHS_EN = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
+      const MONTHS_EN = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
 
-  // State
-  const TODAY = { year: 2026, month: 10, day: 16 }; // Nov 16, 2026
-  let currentYear = TODAY.year;
-  let currentMonth = TODAY.month;
-  let baseCurrency = "CNY";
-  let selectedDay = null;
-
-  // Elements
-  const header = document.getElementById("siteHeader");
-  const macStage = document.getElementById("macStage");
-  const octoTrigger = document.getElementById("octoTrigger");
-  const octoPopover = document.getElementById("octoPopover");
-  const popMonthTitle = document.getElementById("popMonthTitle");
-  const popGrid = document.getElementById("popGrid");
-  const popCountText = document.getElementById("popCountText");
-  const popMonthlyTotal = document.getElementById("popMonthlyTotal");
-  const popSelectedInfo = document.getElementById("popSelectedInfo");
-  const inspectorAnnual = document.getElementById("inspectorAnnual");
-  const inspectorList = document.getElementById("inspectorList");
-
-  function convert(amount, from, to) {
-    if (from === to) return amount;
-    return (amount / RATES_PER_USD[from]) * RATES_PER_USD[to];
-  }
-
-  function formatMoney(amount, currency) {
-    return `${SYMBOLS[currency]}${amount.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`;
-  }
-
-  function subsForDay(year, month, day) {
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    return SUBSCRIPTIONS.filter((sub) => {
-      if (sub.cycle === "yearly" && sub.month !== month) return false;
-      const clampedDay = Math.min(sub.day, daysInMonth);
-      return clampedDay === day;
-    });
-  }
-
-  function computeMonthlyTotal() {
-    return SUBSCRIPTIONS.reduce((sum, sub) => {
-      const converted = convert(sub.amount, sub.currency, baseCurrency);
-      return sum + (sub.cycle === "yearly" ? converted / 12 : converted);
-    }, 0);
-  }
-
-  function renderCalendar() {
-    popMonthTitle.textContent = `${MONTHS_EN[currentMonth]}, ${currentYear}`;
-    popGrid.innerHTML = "";
-
-    const firstDate = new Date(currentYear, currentMonth, 1);
-    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-    const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
-    const leading = (firstDate.getDay() + 6) % 7; // Monday = 0
-    const totalCells = leading + daysInMonth <= 35 ? 35 : 42;
-
-    for (let i = 0; i < totalCells; i++) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "day-cell";
-
-      if (i < leading) {
-        const d = prevMonthDays - leading + i + 1;
-        btn.classList.add("is-out");
-        btn.innerHTML = `<span class="day-num">${d}</span>`;
-        btn.disabled = true;
-      } else if (i >= leading + daysInMonth) {
-        const d = i - (leading + daysInMonth) + 1;
-        btn.classList.add("is-out");
-        btn.innerHTML = `<span class="day-num">${d}</span>`;
-        btn.disabled = true;
-      } else {
-        const d = i - leading + 1;
-        const subs = subsForDay(currentYear, currentMonth, d);
-        const isToday = currentYear === TODAY.year && currentMonth === TODAY.month && d === TODAY.day;
-
-        if (isToday) btn.classList.add("is-today");
-        if (subs.length > 0) btn.classList.add("has-sub");
-        if (selectedDay === d) btn.classList.add("is-selected");
-
-        let dotsHtml = "";
-        if (subs.length > 0) {
-          const hasM = subs.some((s) => s.cycle === "monthly");
-          const hasY = subs.some((s) => s.cycle === "yearly");
-          dotsHtml = `<span class="cycle-dots">${hasM ? '<i class="dot dot-monthly"></i>' : ""}${hasY ? '<i class="dot dot-yearly"></i>' : ""}</span>`;
-        }
-
-        let glyphHtml = "";
-        if (subs.length > 0) {
-          const first = subs[0];
-          glyphHtml = `<span class="sub-glyph" style="background:${first.color}">${first.glyph}</span>`;
-        }
-
-        btn.innerHTML = `${dotsHtml}<span class="day-num">${d}</span>${glyphHtml}`;
-        if (subs.length > 0) {
-          btn.setAttribute("aria-label", `${currentMonth + 1}月${d}日：${subs.map((s) => s.name).join("、")}`);
-          btn.addEventListener("click", () => {
-            selectedDay = d;
-            const summary = subs
-              .map((s) => `${s.name} ${formatMoney(s.amount, s.currency)}`)
-              .join(" · ");
-            popSelectedInfo.textContent = `${currentMonth + 1}月${d}日：${summary}`;
-            renderCalendar();
-          });
-        } else {
-          btn.disabled = true;
-        }
-      }
-
-      popGrid.appendChild(btn);
+      const ARCH_SNIPPETS = {
+        schema: `{
+  "schemaVersion": 1,
+  "settings": {
+    "baseCurrency": "CNY",
+    "appearance": "dark",
+    "defaultReminderDaysBefore": 1,
+    "iCloudSyncEnabled": true
+  },
+  "subscriptions": [
+    {
+      "name": "Claude Pro",
+      "amount": 20.0,
+      "currency": "USD",
+      "cycle": "monthly",
+      "startDate": "2026-11-04T00:00:00Z",
+      "updatedAt": "2026-11-28T09:12:00Z"
     }
-
-    const monthlyTotal = computeMonthlyTotal();
-    popMonthlyTotal.textContent = formatMoney(monthlyTotal, baseCurrency);
-    const newCount = SUBSCRIPTIONS.filter((s) => s.isNew).length;
-    popCountText.textContent = `${SUBSCRIPTIONS.length} 项订阅 · 本月新增 ${newCount}`;
+  ]
+}`,
+        sync: `// SnapshotMerger.swift (Last-Write-Wins + Tombstone)
+for remoteSub in remote.subscriptions {
+  if let localSub = mergedById[remoteSub.id] {
+    if remoteSub.updatedAt > localSub.updatedAt {
+      mergedById[remoteSub.id] = remoteSub
+    } else if remoteSub.updatedAt == localSub.updatedAt,
+              remoteSub.isDeleted && !localSub.isDeleted {
+      mergedById[remoteSub.id] = remoteSub
+    }
+  } else {
+    mergedById[remoteSub.id] = remoteSub
   }
+}`,
+        build: `# 运行全部 11 项 OctopusCore 单元测试
+swift test
 
-  function renderInspector() {
-    const monthlyTotal = computeMonthlyTotal();
-    inspectorAnnual.textContent = `预计全年 ${formatMoney(monthlyTotal * 12, baseCurrency)}`;
+# 编译 Release 版本并自动生成章鱼 AppIcon.icns 与签名
+./scripts/build-app.sh release
 
-    const upcoming = SUBSCRIPTIONS.map((sub) => {
-      let daysUntil;
-      if (sub.day >= TODAY.day) {
-        daysUntil = sub.day - TODAY.day;
-      } else {
-        daysUntil = 30 - TODAY.day + sub.day;
+# 启动菜单栏应用
+open build/Octopus.app`
+      };
+
+      const TODAY = { year: 2026, month: 10, day: 16 };
+      let currentYear = TODAY.year;
+      let currentMonth = TODAY.month;
+      let baseCurrency = "CNY";
+      let selectedDay = 20;
+
+      const header = document.getElementById("siteHeader");
+      const stagePane = document.getElementById("stagePane");
+      const octoTrigger = document.getElementById("octoTrigger");
+      const octoPopover = document.getElementById("octoPopover");
+      const popMonthTitle = document.getElementById("popMonthTitle");
+      const popGrid = document.getElementById("popGrid");
+      const popCountText = document.getElementById("popCountText");
+      const popMonthlyTotal = document.getElementById("popMonthlyTotal");
+      const popHint = document.getElementById("popHint");
+      const telemetryDate = document.getElementById("telemetryDate");
+      const selectedDetail = document.getElementById("selectedDetail");
+      const selectedJson = document.getElementById("selectedJson");
+      const annualTotalText = document.getElementById("annualTotalText");
+      const upcomingList = document.getElementById("upcomingList");
+      const archCodeBody = document.getElementById("archCodeBody");
+
+      function convert(amount, from, to) {
+        if (from === to) return amount;
+        return (amount / RATES_PER_USD[from]) * RATES_PER_USD[to];
       }
-      const nextMonth = sub.day >= TODAY.day ? TODAY.month + 1 : ((TODAY.month + 1) % 12) + 1;
-      return { sub, daysUntil, nextMonth };
-    })
-      .sort((a, b) => a.daysUntil - b.daysUntil)
-      .slice(0, 6);
 
-    inspectorList.innerHTML = upcoming
-      .map(({ sub, daysUntil, nextMonth }) => {
+      function formatMoney(amount, currency) {
+        return `${SYMBOLS[currency]}${amount.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}`;
+      }
+
+      function subsForDay(year, month, day) {
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        return SUBSCRIPTIONS.filter((sub) => {
+          if (sub.cycle === "yearly" && sub.month !== month) return false;
+          return Math.min(sub.day, daysInMonth) === day;
+        });
+      }
+
+      function computeMonthlyTotal() {
+        return SUBSCRIPTIONS.reduce((sum, sub) => {
+          const converted = convert(sub.amount, sub.currency, baseCurrency);
+          return sum + (sub.cycle === "yearly" ? converted / 12 : converted);
+        }, 0);
+      }
+
+      function renderSelectedTelemetry(day) {
+        const subs = subsForDay(currentYear, currentMonth, day);
+        const sub = subs[0] || SUBSCRIPTIONS[5];
         const converted = convert(sub.amount, sub.currency, baseCurrency);
-        const urgentClass = daysUntil <= 5 ? " is-urgent" : "";
-        const cycleText = sub.cycle === "monthly" ? "按月" : "按年";
-        return `
-          <div class="inspector-row">
-            <div class="inspector-row-left">
-              <span class="sub-glyph" style="background:${sub.color};width:28px;height:28px;border-radius:8px;font-size:0.875rem;">${sub.glyph}</span>
-              <div>
-                <div class="inspector-name">${sub.name}</div>
-                <div class="inspector-date">${nextMonth}月${sub.day}日 · ${cycleText}</div>
+        const cycleLabel = sub.cycle === "monthly" ? "按月" : "按年";
+        const notifyDay = Math.max(1, sub.day - sub.reminderDays);
+
+        telemetryDate.textContent = `${currentMonth + 1}月${sub.day}日`;
+        selectedDetail.innerHTML = `<strong>${sub.name}</strong> · ${cycleLabel}扣费 ${formatMoney(sub.amount, sub.currency)}（约 ${formatMoney(converted, baseCurrency)}），提前 ${sub.reminderDays} 天触发系统通知。`;
+        selectedJson.innerHTML = `{
+  <span class="code-k">"subscription"</span>: <span class="code-s">"${sub.name}"</span>,
+  <span class="code-k">"billingCycle"</span>: <span class="code-s">"${sub.cycle}"</span>,
+  <span class="code-k">"convertedAmount"</span>: <span class="code-n">${converted.toFixed(2)}</span>,
+  <span class="code-k">"baseCurrency"</span>: <span class="code-s">"${baseCurrency}"</span>,
+  <span class="code-k">"notifyAt"</span>: <span class="code-s">"${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(notifyDay).padStart(2, "0")} 09:00"</span>
+}`;
+      }
+
+      function renderCalendar() {
+        popMonthTitle.textContent = `${MONTHS_EN[currentMonth]}, ${currentYear}`;
+        popGrid.innerHTML = "";
+
+        const firstDate = new Date(currentYear, currentMonth, 1);
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+        const leading = (firstDate.getDay() + 6) % 7;
+        const totalCells = leading + daysInMonth <= 35 ? 35 : 42;
+
+        for (let i = 0; i < totalCells; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "day-cell";
+
+          if (i < leading) {
+            btn.classList.add("is-out");
+            btn.innerHTML = `<span class="day-num">${prevMonthDays - leading + i + 1}</span>`;
+            btn.disabled = true;
+          } else if (i >= leading + daysInMonth) {
+            btn.classList.add("is-out");
+            btn.innerHTML = `<span class="day-num">${i - (leading + daysInMonth) + 1}</span>`;
+            btn.disabled = true;
+          } else {
+            const d = i - leading + 1;
+            const subs = subsForDay(currentYear, currentMonth, d);
+            const isToday = currentYear === TODAY.year && currentMonth === TODAY.month && d === TODAY.day;
+
+            if (isToday) btn.classList.add("is-today");
+            if (subs.length > 0) btn.classList.add("has-sub");
+            if (selectedDay === d && subs.length > 0) btn.classList.add("is-selected");
+
+            let dotsHtml = "";
+            if (subs.length > 0) {
+              const hasM = subs.some((s) => s.cycle === "monthly");
+              const hasY = subs.some((s) => s.cycle === "yearly");
+              dotsHtml = `<span class="cycle-dots">${hasM ? '<i class="dot dot-monthly"></i>' : ""}${hasY ? '<i class="dot dot-yearly"></i>' : ""}</span>`;
+            }
+
+            let glyphHtml = "";
+            if (subs.length > 0) {
+              glyphHtml = `<span class="sub-glyph" style="background:${subs[0].color}">${subs[0].glyph}</span>`;
+            }
+
+            btn.innerHTML = `${dotsHtml}<span class="day-num">${d}</span>${glyphHtml}`;
+            if (subs.length > 0) {
+              btn.addEventListener("click", () => {
+                selectedDay = d;
+                popHint.textContent = `${currentMonth + 1}月${d}日 · ${subs[0].name} ${formatMoney(subs[0].amount, subs[0].currency)}`;
+                renderCalendar();
+                renderSelectedTelemetry(d);
+              });
+            } else {
+              btn.disabled = true;
+            }
+          }
+
+          popGrid.appendChild(btn);
+        }
+
+        const monthly = computeMonthlyTotal();
+        popMonthlyTotal.textContent = formatMoney(monthly, baseCurrency);
+        const newCount = SUBSCRIPTIONS.filter((s) => s.isNew).length;
+        popCountText.textContent = `${SUBSCRIPTIONS.length} 项订阅 · 本月新增 ${newCount}`;
+      }
+
+      function renderUpcoming() {
+        const monthly = computeMonthlyTotal();
+        annualTotalText.textContent = `年计 ${formatMoney(monthly * 12, baseCurrency)}`;
+
+        const rows = SUBSCRIPTIONS.map((sub) => {
+          const daysUntil = sub.day >= TODAY.day ? sub.day - TODAY.day : 30 - TODAY.day + sub.day;
+          return { sub, daysUntil };
+        })
+          .sort((a, b) => a.daysUntil - b.daysUntil)
+          .slice(0, 4);
+
+        upcomingList.innerHTML = rows
+          .map(({ sub, daysUntil }) => {
+            const converted = convert(sub.amount, sub.currency, baseCurrency);
+            const urgent = daysUntil <= 5 ? " is-urgent" : "";
+            return `
+              <div class="upcoming-row">
+                <div class="upcoming-left">
+                  <span class="sub-glyph" style="background:${sub.color}">${sub.glyph}</span>
+                  <span class="upcoming-name">${sub.name}</span>
+                </div>
+                <div class="upcoming-right">
+                  <span>${formatMoney(converted, baseCurrency)}</span>
+                  <span class="upcoming-days${urgent}">${daysUntil}d</span>
+                </div>
               </div>
-            </div>
-            <div class="inspector-row-right">
-              <div class="inspector-price">${formatMoney(converted, baseCurrency)}</div>
-              <div class="inspector-countdown${urgentClass}">${daysUntil === 0 ? "今天扣费" : `${daysUntil} 天后`}</div>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-  }
+            `;
+          })
+          .join("");
+      }
 
-  // Event bindings
-  window.addEventListener("scroll", () => {
-    header.classList.toggle("is-scrolled", window.scrollY > 16);
-  }, { passive: true });
+      // Bindings
+      window.addEventListener("scroll", () => {
+        header.classList.toggle("is-scrolled", window.scrollY > 16);
+      }, { passive: true });
 
-  octoTrigger.addEventListener("click", () => {
-    const willOpen = octoPopover.classList.contains("is-hidden");
-    octoPopover.classList.toggle("is-hidden", !willOpen);
-    octoTrigger.classList.toggle("is-open", willOpen);
-    octoTrigger.setAttribute("aria-expanded", String(willOpen));
-  });
-
-  document.getElementById("popPrevBtn").addEventListener("click", () => {
-    currentMonth -= 1;
-    if (currentMonth < 0) {
-      currentMonth = 11;
-      currentYear -= 1;
-    }
-    selectedDay = null;
-    popSelectedInfo.textContent = "点击带图标日期查看当天扣费详情";
-    renderCalendar();
-  });
-
-  document.getElementById("popNextBtn").addEventListener("click", () => {
-    currentMonth += 1;
-    if (currentMonth > 11) {
-      currentMonth = 0;
-      currentYear += 1;
-    }
-    selectedDay = null;
-    popSelectedInfo.textContent = "点击带图标日期查看当天扣费详情";
-    renderCalendar();
-  });
-
-  document.getElementById("popTodayBtn").addEventListener("click", () => {
-    currentYear = TODAY.year;
-    currentMonth = TODAY.month;
-    selectedDay = null;
-    popSelectedInfo.textContent = "已回到本月（11月16日）";
-    renderCalendar();
-  });
-
-  document.getElementById("popAddHint").addEventListener("click", () => {
-    popSelectedInfo.textContent = "在桌面端点击 + 可从 29 个会员模板快速录入";
-  });
-
-  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const theme = btn.getAttribute("data-theme-toggle");
-      macStage.setAttribute("data-demo-theme", theme);
-      document.querySelectorAll("[data-theme-toggle]").forEach((el) => {
-        const active = el === btn;
-        el.classList.toggle("is-active", active);
-        el.setAttribute("aria-pressed", String(active));
+      octoTrigger.addEventListener("click", () => {
+        const willOpen = octoPopover.classList.contains("is-hidden");
+        octoPopover.classList.toggle("is-hidden", !willOpen);
+        octoTrigger.classList.toggle("is-open", willOpen);
+        octoTrigger.setAttribute("aria-expanded", String(willOpen));
       });
-    });
-  });
 
-  document.querySelectorAll("[data-currency-toggle]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      baseCurrency = btn.getAttribute("data-currency-toggle");
-      document.querySelectorAll("[data-currency-toggle]").forEach((el) => {
-        const active = el === btn;
-        el.classList.toggle("is-active", active);
-        el.setAttribute("aria-pressed", String(active));
+      document.getElementById("popPrevBtn").addEventListener("click", () => {
+        currentMonth -= 1;
+        if (currentMonth < 0) { currentMonth = 11; currentYear -= 1; }
+        renderCalendar();
+        renderSelectedTelemetry(selectedDay);
       });
+
+      document.getElementById("popNextBtn").addEventListener("click", () => {
+        currentMonth += 1;
+        if (currentMonth > 11) { currentMonth = 0; currentYear += 1; }
+        renderCalendar();
+        renderSelectedTelemetry(selectedDay);
+      });
+
+      document.getElementById("popTodayBtn").addEventListener("click", () => {
+        currentYear = TODAY.year;
+        currentMonth = TODAY.month;
+        selectedDay = 20;
+        renderCalendar();
+        renderSelectedTelemetry(selectedDay);
+      });
+
+      document.getElementById("popAddHint").addEventListener("click", () => {
+        popHint.textContent = "桌面端支持 29+ 品牌模板一键填入";
+      });
+
+      document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stagePane.setAttribute("data-demo-theme", btn.getAttribute("data-theme-toggle"));
+          document.querySelectorAll("[data-theme-toggle]").forEach((el) => {
+            const active = el === btn;
+            el.classList.toggle("is-active", active);
+            el.setAttribute("aria-pressed", String(active));
+          });
+        });
+      });
+
+      document.querySelectorAll("[data-currency-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          baseCurrency = btn.getAttribute("data-currency-toggle");
+          document.querySelectorAll("[data-currency-toggle]").forEach((el) => {
+            const active = el === btn;
+            el.classList.toggle("is-active", active);
+            el.setAttribute("aria-pressed", String(active));
+          });
+          renderCalendar();
+          renderSelectedTelemetry(selectedDay);
+          renderUpcoming();
+        });
+      });
+
+      document.querySelectorAll("[data-code-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.getAttribute("data-code-tab");
+          archCodeBody.textContent = ARCH_SNIPPETS[tab];
+          document.querySelectorAll("[data-code-tab]").forEach((el) => {
+            const active = el === btn;
+            el.classList.toggle("is-active", active);
+            el.setAttribute("aria-selected", String(active));
+          });
+        });
+      });
+
+      function bindCopy(buttonId, textId, idleText) {
+        const btn = document.getElementById(buttonId);
+        const target = document.getElementById(textId);
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(target.textContent || "");
+            btn.textContent = "已复制";
+            setTimeout(() => { btn.textContent = idleText; }, 1600);
+          } catch {
+            btn.textContent = "手动复制";
+          }
+        });
+      }
+
+      bindCopy("copyHeroBtn", "heroCmd", "复制");
+      bindCopy("copyBottomBtn", "bottomCmd", "复制命令");
+
+      archCodeBody.textContent = ARCH_SNIPPETS.schema;
       renderCalendar();
-      renderInspector();
-    });
-  });
-
-  const copyBtn = document.getElementById("copyCmdBtn");
-  const buildCmd = document.getElementById("buildCmd");
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(buildCmd.textContent || "");
-      copyBtn.textContent = "已复制";
-      setTimeout(() => { copyBtn.textContent = "复制命令"; }, 1800);
-    } catch {
-      copyBtn.textContent = "请手动复制";
-    }
-  });
-
-  renderCalendar();
-  renderInspector();
-})();
-
+      renderSelectedTelemetry(selectedDay);
+      renderUpcoming();
+    })();
   </script>
 </body>
 </html>
