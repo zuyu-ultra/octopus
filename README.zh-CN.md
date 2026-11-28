@@ -31,7 +31,7 @@ Octopus 安静常驻于 macOS 顶部菜单栏，不占 Dock 栏位、无需登�
 
 ### 方式一：直接下载安装包
 
-前往 [GitHub Releases](https://github.com/zuyu-ultra/octopus/releases/latest) 或 [octopus.zhuyu.wang](https://octopus.zhuyu.wang) 下载 `Octopus-1.0.0-macOS.zip`，解压后将 `Octopus.app` 拖入 `/Applications` 即可使用。
+前往 [GitHub Releases](https://github.com/zuyu-ultra/octopus/releases/latest) 或 [octopus.zhuyu.wang](https://octopus.zhuyu.wang) 下载 `Octopus-1.0.1-macOS.zip`，解压后将 `Octopus.app` 拖入 `/Applications` 即可使用。
 
 > 运行环境：**macOS 14 Sonoma** 及以上版本（Apple Silicon）。
 

@@ -31,7 +31,7 @@ Octopus lives quietly in your macOS menu bar so every recurring subscription—r
 
 ### Option 1: Download Prebuilt App
 
-Download `Octopus-1.0.0-macOS.zip` from [GitHub Releases](https://github.com/zuyu-ultra/octopus/releases/latest) or [octopus.zhuyu.wang](https://octopus.zhuyu.wang), unzip it, and drag `Octopus.app` into `/Applications`.
+Download `Octopus-1.0.1-macOS.zip` from [GitHub Releases](https://github.com/zuyu-ultra/octopus/releases/latest) or [octopus.zhuyu.wang](https://octopus.zhuyu.wang), unzip it, and drag `Octopus.app` into `/Applications`.
 
 > Requires **macOS 14 Sonoma** or later (Apple Silicon).
 
