@@ -101,23 +101,31 @@
       letter-spacing: -0.025em;
     }
 
-    .nav-links {
+    .nav-actions {
       display: flex;
       align-items: center;
-      gap: 32px;
+      gap: 6px;
     }
 
-    .nav-links a {
-      text-decoration: none;
+    .nav-icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
       color: var(--ink-muted);
-      font-size: var(--text-sm);
-      font-weight: 500;
-      white-space: nowrap;
-      transition: color 160ms var(--ease-out);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
     }
 
-    .nav-links a:hover {
+    .nav-icon-btn:hover {
       color: var(--ink);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border);
     }
 
     /* Hero: quiet, expansive, atmospheric */
@@ -813,14 +821,6 @@
         padding: 112px 0 80px;
       }
 
-      .nav-links {
-        gap: 16px;
-      }
-
-      .nav-links a[href="#local-first"] {
-        display: none;
-      }
-
       .stage-canvas {
         padding: 24px 12px 30px;
         min-height: 400px;
@@ -873,12 +873,20 @@
         <span class="brand-name">Octopus</span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#overview">Overview</a>
-        <a href="#local-first">Local-first</a>
-        <a href="#download">Download</a>
-        <a href="https://github.com/zuyu-ultra/octopus" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </nav>
+      <div class="nav-actions" aria-label="Header actions">
+        <button type="button" class="nav-icon-btn" id="langToggleBtn" aria-label="Switch to Chinese" title="Switch to 中文">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/>
+            <path d="M2.5 12h19"/>
+            <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"/>
+          </svg>
+        </button>
+        <a class="nav-icon-btn" href="https://github.com/zuyu-ultra/octopus" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -886,17 +894,17 @@
     <!-- Hero -->
     <section class="hero">
       <div class="container hero-inner">
-        <h1 class="hero-title">Every subscription, one click away.</h1>
-        <p class="hero-subtitle">A native macOS menu bar calendar for recurring bills, multi-currency totals, and timely renewal reminders.</p>
+        <h1 class="hero-title" data-i18n="heroTitle">Every subscription, one click away.</h1>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">A native macOS menu bar calendar for recurring bills, multi-currency totals, and timely renewal reminders.</p>
 
         <div class="hero-action">
           <a class="cta-primary" href="downloads/Octopus-1.0.0-macOS.zip" download="Octopus-1.0.0-macOS.zip">
             <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
               <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>Download for macOS</span>
+            <span data-i18n="downloadCta">Download for macOS</span>
           </a>
-          <span class="hero-note">macOS 14 Sonoma or later · Apple Silicon · 839 KB</span>
+          <span class="hero-note" data-i18n="heroNote">macOS 14 Sonoma or later · Apple Silicon · 839 KB</span>
         </div>
 
         <!-- Serene Floating Stage -->
@@ -937,7 +945,7 @@
                 <div class="pop-header">
                   <div class="pop-header-left">
                     <strong class="pop-month" id="popMonthTitle">November, 2026</strong>
-                    <button type="button" class="pop-today-btn" id="popTodayBtn">Today</button>
+                    <button type="button" class="pop-today-btn" id="popTodayBtn" data-i18n="todayBtn">Today</button>
                     <button type="button" class="pop-nav-btn" id="popPrevBtn" aria-label="Previous month">‹</button>
                     <button type="button" class="pop-nav-btn" id="popNextBtn" aria-label="Next month">›</button>
                   </div>
@@ -951,8 +959,8 @@
                   <div class="pop-grid" id="popGrid"></div>
                   <div class="pop-legend">
                     <div class="pop-legend-left">
-                      <span class="legend-item"><i class="dot dot-monthly"></i>Monthly</span>
-                      <span class="legend-item"><i class="dot dot-yearly"></i>Yearly</span>
+                      <span class="legend-item"><i class="dot dot-monthly"></i><span data-i18n="monthlyLegend">Monthly</span></span>
+                      <span class="legend-item"><i class="dot dot-yearly"></i><span data-i18n="yearlyLegend">Yearly</span></span>
                     </div>
                     <div id="popCountText">8 subscriptions · 3 new</div>
                   </div>
@@ -961,7 +969,7 @@
                 <div class="pop-footer">
                   <div class="pop-hint" id="popHint">Select a marked day to inspect</div>
                   <div class="pop-total">
-                    <span class="pop-total-label">Monthly</span>
+                    <span class="pop-total-label" data-i18n="monthlyTotalLabel">Monthly</span>
                     <strong class="pop-total-val" id="popMonthlyTotal">$162.11</strong>
                   </div>
                 </div>
@@ -971,8 +979,8 @@
 
           <div class="stage-controls">
             <div class="segmented" role="radiogroup" aria-label="Preview appearance">
-              <button type="button" class="seg-btn is-active" data-theme-toggle="dark" aria-pressed="true">Dark</button>
-              <button type="button" class="seg-btn" data-theme-toggle="light" aria-pressed="false">Light</button>
+              <button type="button" class="seg-btn is-active" data-theme-toggle="dark" aria-pressed="true" data-i18n="themeDark">Dark</button>
+              <button type="button" class="seg-btn" data-theme-toggle="light" aria-pressed="false" data-i18n="themeLight">Light</button>
             </div>
             <div class="segmented" role="radiogroup" aria-label="Preview currency">
               <button type="button" class="seg-btn is-active" data-currency-toggle="USD" aria-pressed="true">USD</button>
@@ -988,26 +996,26 @@
     <section class="section" id="overview">
       <div class="container editorial-split">
         <div class="editorial-lead">
-          <h2>Built to stay out of your way.</h2>
-          <p class="body-prose">Octopus lives quietly in your menu bar with no Dock icon, no account wall, and no heavy browser runtime idling in memory.</p>
+          <h2 data-i18n="p2Title">Built to stay out of your way.</h2>
+          <p class="body-prose" data-i18n="p2Subtitle">Octopus lives quietly in your menu bar with no Dock icon, no account wall, and no heavy browser runtime idling in memory.</p>
         </div>
 
         <ul class="pillar-list">
           <li>
-            <h3>Exact renewal math</h3>
-            <p>Month-end dates clamp cleanly across February and leap years, while multiple renewals on the same day stack without clutter.</p>
+            <h3 data-i18n="f1Title">Exact renewal math</h3>
+            <p data-i18n="f1Body">Month-end dates clamp cleanly across February and leap years, while multiple renewals on the same day stack without clutter.</p>
           </li>
           <li>
-            <h3>Multi-currency normalization</h3>
-            <p>Track charges in USD, CNY, HKD, EUR, JPY, GBP, TWD, and SGD with custom exchange rates rolled into one clear monthly figure.</p>
+            <h3 data-i18n="f2Title">Multi-currency normalization</h3>
+            <p data-i18n="f2Body">Track charges in USD, CNY, HKD, EUR, JPY, GBP, TWD, and SGD with custom exchange rates rolled into one clear monthly figure.</p>
           </li>
           <li>
-            <h3>Native macOS notifications</h3>
-            <p>Schedules local alerts via UserNotifications 0, 1, 3, or 7 days ahead, with per-subscription overrides and instant test delivery.</p>
+            <h3 data-i18n="f3Title">Native macOS notifications</h3>
+            <p data-i18n="f3Body">Schedules local alerts via UserNotifications 0, 1, 3, or 7 days ahead, with per-subscription overrides and instant test delivery.</p>
           </li>
           <li>
-            <h3>Conflict-free iCloud Drive sync</h3>
-            <p>Coordinates reads and writes with NSFileCoordinator using record timestamps and deletion tombstones, falling back cleanly offline.</p>
+            <h3 data-i18n="f4Title">Conflict-free iCloud Drive sync</h3>
+            <p data-i18n="f4Body">Coordinates reads and writes with NSFileCoordinator using record timestamps and deletion tombstones, falling back cleanly offline.</p>
           </li>
         </ul>
       </div>
@@ -1017,17 +1025,17 @@
     <section class="section" id="local-first">
       <div class="container local-grid">
         <div>
-          <h2>Local-first, plain JSON, open source.</h2>
-          <p class="body-prose">You should not need another subscription just to track your subscriptions. Every record lives in a readable file on your Mac, ready to back up, inspect, or build yourself from Swift source.</p>
+          <h2 data-i18n="p3Title">Local-first, plain JSON, open source.</h2>
+          <p class="body-prose" data-i18n="p3Subtitle">You should not need another subscription just to track your subscriptions. Every record lives in a readable file on your Mac, ready to back up, inspect, or build yourself from Swift source.</p>
         </div>
 
         <div class="code-surface">
           <div class="code-surface-head">
             <div class="segmented" role="tablist" aria-label="Code preview">
-              <button type="button" class="seg-btn is-active" data-code-tab="build" aria-selected="true">Build from source</button>
+              <button type="button" class="seg-btn is-active" data-code-tab="build" aria-selected="true" data-i18n="tabBuild">Build from source</button>
               <button type="button" class="seg-btn" data-code-tab="schema" aria-selected="false">data.json</button>
             </div>
-            <button type="button" class="copy-btn" id="copyCodeBtn">Copy</button>
+            <button type="button" class="copy-btn" id="copyCodeBtn" data-i18n="copyBtn">Copy</button>
           </div>
           <pre class="code-body" id="codeBody"></pre>
         </div>
@@ -1060,14 +1068,14 @@
           </g>
         </svg>
 
-        <h2>Ready for your menu bar.</h2>
-        <p class="download-meta">Version 1.0.0 · Native SwiftUI · Signed macOS bundle (839 KB)</p>
+        <h2 data-i18n="p4Title">Ready for your menu bar.</h2>
+        <p class="download-meta" data-i18n="p4Meta">Version 1.0.0 · Native SwiftUI · Signed macOS bundle (839 KB)</p>
 
         <a class="cta-primary" href="downloads/Octopus-1.0.0-macOS.zip" download="Octopus-1.0.0-macOS.zip">
           <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
             <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>Download Octopus-1.0.0-macOS.zip</span>
+          <span data-i18n="downloadZipCta">Download Octopus-1.0.0-macOS.zip</span>
         </a>
       </div>
     </section>
@@ -1075,10 +1083,10 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Octopus · Native macOS menu bar subscription calendar</span>
+      <span data-i18n="footerTag">Octopus · Native macOS menu bar subscription calendar</span>
       <div class="footer-links">
         <a href="https://github.com/zuyu-ultra/octopus" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="downloads/Octopus-1.0.0-macOS.zip" download="Octopus-1.0.0-macOS.zip">Download</a>
+        <a href="downloads/Octopus-1.0.0-macOS.zip" download="Octopus-1.0.0-macOS.zip" data-i18n="footerDownload">Download</a>
       </div>
     </div>
   </footer>
@@ -1130,7 +1138,94 @@ open build/Octopus.app`,
 }`
       };
 
+      const I18N = {
+        en: {
+          pageTitle: "Octopus · Subscription calendar for macOS",
+          langToggleTitle: "Switch to 中文",
+          heroTitle: "Every subscription, one click away.",
+          heroSubtitle: "A native macOS menu bar calendar for recurring bills, multi-currency totals, and timely renewal reminders.",
+          downloadCta: "Download for macOS",
+          heroNote: "macOS 14 Sonoma or later · Apple Silicon · 839 KB",
+          todayBtn: "Today",
+          monthlyLegend: "Monthly",
+          yearlyLegend: "Yearly",
+          monthlyTotalLabel: "Monthly",
+          themeDark: "Dark",
+          themeLight: "Light",
+          hintDefault: "Select a marked day to inspect",
+          hintToday: "Back to November, 2026",
+          hintAdd: "29+ built-in templates in the desktop app",
+          countFmt: (total, n) => `${total} subscriptions · ${n} new`,
+          cycleUnit: (c) => (c === "monthly" ? "mo" : "yr"),
+          p2Title: "Built to stay out of your way.",
+          p2Subtitle: "Octopus lives quietly in your menu bar with no Dock icon, no account wall, and no heavy browser runtime idling in memory.",
+          f1Title: "Exact renewal math",
+          f1Body: "Month-end dates clamp cleanly across February and leap years, while multiple renewals on the same day stack without clutter.",
+          f2Title: "Multi-currency normalization",
+          f2Body: "Track charges in USD, CNY, HKD, EUR, JPY, GBP, TWD, and SGD with custom exchange rates rolled into one clear monthly figure.",
+          f3Title: "Native macOS notifications",
+          f3Body: "Schedules local alerts via UserNotifications 0, 1, 3, or 7 days ahead, with per-subscription overrides and instant test delivery.",
+          f4Title: "Conflict-free iCloud Drive sync",
+          f4Body: "Coordinates reads and writes with NSFileCoordinator using record timestamps and deletion tombstones, falling back cleanly offline.",
+          p3Title: "Local-first, plain JSON, open source.",
+          p3Subtitle: "You should not need another subscription just to track your subscriptions. Every record lives in a readable file on your Mac, ready to back up, inspect, or build yourself from Swift source.",
+          tabBuild: "Build from source",
+          copyBtn: "Copy",
+          copiedBtn: "Copied",
+          p4Title: "Ready for your menu bar.",
+          p4Meta: "Version 1.0.0 · Native SwiftUI · Signed macOS bundle (839 KB)",
+          downloadZipCta: "Download Octopus-1.0.0-macOS.zip",
+          footerTag: "Octopus · Native macOS menu bar subscription calendar",
+          footerDownload: "Download"
+        },
+        zh: {
+          pageTitle: "Octopus · macOS 菜单栏订阅日历",
+          langToggleTitle: "Switch to English",
+          heroTitle: "每一笔订阅，都在菜单栏一目了然。",
+          heroSubtitle: "专为 macOS 打造的原生菜单栏订阅日历，轻松管理周期账单、多币种月度总计与到期提醒。",
+          downloadCta: "下载 macOS 版",
+          heroNote: "支持 macOS 14 Sonoma 及以上 · Apple Silicon · 839 KB",
+          todayBtn: "今天",
+          monthlyLegend: "按月",
+          yearlyLegend: "按年",
+          monthlyTotalLabel: "月均",
+          themeDark: "深色",
+          themeLight: "浅色",
+          hintDefault: "点击带图标的日期查看详情",
+          hintToday: "已回到 2026 年 11 月",
+          hintAdd: "桌面端内置 29+ 常见会员模板",
+          countFmt: (total, n) => `${total} 项订阅 · 本月新增 ${n}`,
+          cycleUnit: (c) => (c === "monthly" ? "月" : "年"),
+          p2Title: "安静常驻，不打扰你的工作流。",
+          p2Subtitle: "Octopus 只存在于顶部菜单栏，不占 Dock 栏位、无需登录账号，也没有常驻后台的浏览器内核。",
+          f1Title: "精确推算月末与闰年账单",
+          f1Body: "每月 31 号的订阅在 2 月与闰年自动对齐，同一天多项扣费清晰合并，月历始终整洁有序。",
+          f2Title: "多币种实时折算",
+          f2Body: "支持 USD、CNY、HKD、EUR、JPY、GBP、TWD、SGD 混合记账，按自定义汇率汇总为清晰月均支出。",
+          f3Title: "原生 macOS 系统提醒",
+          f3Body: "基于 UserNotifications 提前 0、1、3、7 天推送本地通知，支持单条订阅独立设置与一键测试。",
+          f4Title: "iCloud Drive 无冲突同步",
+          f4Body: "通过 NSFileCoordinator 协调读写同步文件，结合时间戳与删除墓碑无冲突合并多台 Mac 数据。",
+          p3Title: "本地优先，可读 JSON，完全开源。",
+          p3Subtitle: "你不需要再为了管理订阅而购买一份订阅。所有数据以纯文本 JSON 保存在本地与 iCloud Drive，可随时备份、审计或自行编译。",
+          tabBuild: "源码编译",
+          copyBtn: "复制",
+          copiedBtn: "已复制",
+          p4Title: "把账单放进你的菜单栏。",
+          p4Meta: "版本 1.0.0 · 原生 SwiftUI · 已签名安装包（839 KB）",
+          downloadZipCta: "下载 Octopus-1.0.0-macOS.zip",
+          footerTag: "Octopus · 原生 macOS 菜单栏订阅日历",
+          footerDownload: "下载安装包"
+        }
+      };
+
       const TODAY = { year: 2026, month: 10, day: 16 };
+      let currentLang = "en";
+      try {
+        const saved = localStorage.getItem("octopus-lang");
+        if (saved === "zh" || saved === "en") currentLang = saved;
+      } catch {}
+
       let currentYear = TODAY.year;
       let currentMonth = TODAY.month;
       let baseCurrency = "USD";
@@ -1138,6 +1233,7 @@ open build/Octopus.app`,
       let activeSnippet = "build";
 
       const header = document.getElementById("siteHeader");
+      const langToggleBtn = document.getElementById("langToggleBtn");
       const stageFrame = document.getElementById("stageFrame");
       const octoTrigger = document.getElementById("octoTrigger");
       const octoPopover = document.getElementById("octoPopover");
@@ -1148,6 +1244,26 @@ open build/Octopus.app`,
       const popHint = document.getElementById("popHint");
       const codeBody = document.getElementById("codeBody");
       const copyCodeBtn = document.getElementById("copyCodeBtn");
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        const dict = I18N[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.title = dict.pageTitle;
+        langToggleBtn.setAttribute("title", dict.langToggleTitle);
+        langToggleBtn.setAttribute("aria-label", dict.langToggleTitle);
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (typeof dict[key] === "string") {
+            el.textContent = dict[key];
+          }
+        });
+
+        selectedDay = null;
+        popHint.textContent = dict.hintDefault;
+        renderCalendar();
+      }
 
       function convert(amount, from, to) {
         if (from === to) return amount;
@@ -1225,7 +1341,7 @@ open build/Octopus.app`,
               btn.addEventListener("click", () => {
                 selectedDay = d;
                 const s = subs[0];
-                popHint.textContent = `${s.name} · ${formatMoney(s.amount, s.currency)} / ${s.cycle === "monthly" ? "mo" : "yr"}`;
+                popHint.textContent = `${s.name} · ${formatMoney(s.amount, s.currency)} / ${I18N[currentLang].cycleUnit(s.cycle)}`;
                 renderCalendar();
               });
             } else {
@@ -1238,12 +1354,18 @@ open build/Octopus.app`,
 
         popMonthlyTotal.textContent = formatMoney(computeMonthlyTotal(), baseCurrency);
         const newCount = SUBSCRIPTIONS.filter((s) => s.isNew).length;
-        popCountText.textContent = `${SUBSCRIPTIONS.length} subscriptions · ${newCount} new`;
+        popCountText.textContent = I18N[currentLang].countFmt(SUBSCRIPTIONS.length, newCount);
       }
 
       window.addEventListener("scroll", () => {
         header.classList.toggle("is-scrolled", window.scrollY > 16);
       }, { passive: true });
+
+      langToggleBtn.addEventListener("click", () => {
+        const next = currentLang === "en" ? "zh" : "en";
+        try { localStorage.setItem("octopus-lang", next); } catch {}
+        applyLanguage(next);
+      });
 
       octoTrigger.addEventListener("click", () => {
         const willOpen = octoPopover.classList.contains("is-hidden");
@@ -1256,7 +1378,7 @@ open build/Octopus.app`,
         currentMonth -= 1;
         if (currentMonth < 0) { currentMonth = 11; currentYear -= 1; }
         selectedDay = null;
-        popHint.textContent = "Select a marked day to inspect";
+        popHint.textContent = I18N[currentLang].hintDefault;
         renderCalendar();
       });
 
@@ -1264,7 +1386,7 @@ open build/Octopus.app`,
         currentMonth += 1;
         if (currentMonth > 11) { currentMonth = 0; currentYear += 1; }
         selectedDay = null;
-        popHint.textContent = "Select a marked day to inspect";
+        popHint.textContent = I18N[currentLang].hintDefault;
         renderCalendar();
       });
 
@@ -1272,12 +1394,12 @@ open build/Octopus.app`,
         currentYear = TODAY.year;
         currentMonth = TODAY.month;
         selectedDay = null;
-        popHint.textContent = "Back to November, 2026";
+        popHint.textContent = I18N[currentLang].hintToday;
         renderCalendar();
       });
 
       document.getElementById("popAddHint").addEventListener("click", () => {
-        popHint.textContent = "29+ built-in templates in the desktop app";
+        popHint.textContent = I18N[currentLang].hintAdd;
       });
 
       document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
@@ -1318,15 +1440,15 @@ open build/Octopus.app`,
       copyCodeBtn.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(SNIPPETS[activeSnippet]);
-          copyCodeBtn.textContent = "Copied";
-          setTimeout(() => { copyCodeBtn.textContent = "Copy"; }, 1600);
+          copyCodeBtn.textContent = I18N[currentLang].copiedBtn;
+          setTimeout(() => { copyCodeBtn.textContent = I18N[currentLang].copyBtn; }, 1600);
         } catch {
-          copyCodeBtn.textContent = "Copy";
+          copyCodeBtn.textContent = I18N[currentLang].copyBtn;
         }
       });
 
       codeBody.textContent = SNIPPETS[activeSnippet];
-      renderCalendar();
+      applyLanguage(currentLang);
     })();
   </script>
 </body>
