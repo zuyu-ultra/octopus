@@ -4,6 +4,7 @@ import OctopusCore
 struct SearchSubscriptionsView: View {
     @Bindable var store: SubscriptionViewModel
     @Environment(\.colorScheme) private var colorScheme
+    private var l10n: L10n { store.l10n }
 
     @State private var query: String = ""
     @State private var selectedCycle: BillingCycle? = nil
@@ -30,11 +31,10 @@ struct SearchSubscriptionsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 backButton
-                Text("全部订阅（\(filteredSubscriptions.count)）")
-                    .font(.system(size: 14, weight: .semibold))
+                Text(l10n.allSubscriptionsTitle(filteredSubscriptions.count))
+                    .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                 Spacer()
                 Button {
@@ -43,82 +43,78 @@ struct SearchSubscriptionsView: View {
                     Image(systemName: "plus")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: 30, height: 24)
+                        .frame(width: 32, height: 23)
                         .background(Capsule().fill(OctopusTheme.accentOrange))
                 }
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 12)
             .padding(.top, 11)
-            .padding(.bottom, 8)
+            .padding(.bottom, 9)
 
-            VStack(spacing: 10) {
-                // Search box
-                HStack(spacing: 8) {
+            VStack(spacing: 9) {
+                HStack(spacing: 7) {
                     Image(systemName: "magnifyingglass")
-                        .font(.system(size: 12))
+                        .font(.system(size: 11.5))
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-                    TextField("搜索会员名称或备注...", text: $query)
+                    TextField(l10n.searchPlaceholder, text: $query)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 12.5))
+                        .font(.system(size: 12))
                     if !query.isEmpty {
-                        Button {
-                            query = ""
-                        } label: {
+                        Button { query = "" } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .font(.system(size: 12))
+                                .font(.system(size: 11.5))
                                 .foregroundStyle(OctopusTheme.mutedText(colorScheme))
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 6.5)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(OctopusTheme.dayCellBackground(colorScheme))
                 )
 
-                // Filter chips
-                HStack(spacing: 6) {
-                    filterChip(title: "全部", active: selectedCycle == nil) { selectedCycle = nil }
-                    filterChip(title: "按月", active: selectedCycle == .monthly) { selectedCycle = .monthly }
-                    filterChip(title: "按年", active: selectedCycle == .yearly) { selectedCycle = .yearly }
+                HStack(spacing: 5) {
+                    filterChip(title: l10n.filterAll, active: selectedCycle == nil) { selectedCycle = nil }
+                    filterChip(title: l10n.cycleName(.monthly), active: selectedCycle == .monthly) { selectedCycle = .monthly }
+                    filterChip(title: l10n.cycleName(.yearly), active: selectedCycle == .yearly) { selectedCycle = .yearly }
                     Spacer()
                     Picker("", selection: $selectedCurrency) {
-                        Text("全部币种").tag(CurrencyCode?.none)
+                        Text(l10n.allCurrencies).tag(CurrencyCode?.none)
                         ForEach(CurrencyCode.allCases) { code in
                             Text(code.rawValue).tag(CurrencyCode?.some(code))
                         }
                     }
                     .labelsHidden()
-                    .frame(width: 88)
+                    .frame(width: 82)
                 }
 
-                // Results
                 if filteredSubscriptions.isEmpty {
+                    Spacer()
                     VStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 24))
                             .foregroundStyle(OctopusTheme.mutedText(colorScheme))
-                        Text("没有匹配的订阅记录")
-                            .font(.system(size: 12.5))
+                        Text(l10n.noMatchingSubscriptions)
+                            .font(.system(size: 12))
                             .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 36)
+                    Spacer()
                 } else {
                     ScrollView {
-                        VStack(spacing: 7) {
+                        VStack(spacing: 6) {
                             ForEach(filteredSubscriptions) { sub in
                                 searchRow(sub)
                             }
                         }
                     }
-                    .frame(maxHeight: 260)
                 }
             }
-            .padding(9)
+            .padding(10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(OctopusTheme.innerCardBackground(colorScheme))
@@ -128,48 +124,49 @@ struct SearchSubscriptionsView: View {
                     .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 0.9)
             )
             .padding(.horizontal, 8)
-            .padding(.bottom, 9)
+            .padding(.bottom, 10)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 364)
     }
 
     private func searchRow(_ sub: Subscription) -> some View {
         let days = store.engine.daysUntilNextBilling(for: sub)
         let nextDate = store.engine.nextBillingDate(for: sub)
 
-        return HStack(spacing: 10) {
-            ServiceIconView(icon: sub.icon, name: sub.name, size: 28)
+        return HStack(spacing: 9) {
+            ServiceIconView(icon: sub.icon, name: sub.name, size: 24)
                 .padding(5)
                 .background(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(OctopusTheme.dayCellBackground(colorScheme))
                 )
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Text(sub.name)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(OctopusTheme.primaryText(colorScheme))
+                        .lineLimit(1)
                     Circle()
                         .fill(sub.cycle == .monthly ? OctopusTheme.monthlyDot : OctopusTheme.yearlyDot)
-                        .frame(width: 5, height: 5)
+                        .frame(width: 4.5, height: 4.5)
                 }
                 if let days {
-                    Text(days == 0 ? "今天到期/刷新" : "还有 \(days) 天刷新")
-                        .font(.system(size: 11))
+                    Text(l10n.daysUntilRenewal(days))
+                        .font(.system(size: 10.5))
                         .foregroundStyle(days <= 3 ? OctopusTheme.accentOrange : OctopusTheme.secondaryText(colorScheme))
                 }
             }
 
-            Spacer()
+            Spacer(minLength: 4)
 
             VStack(alignment: .trailing, spacing: 1) {
                 Text(store.formattedPrice(for: sub))
-                    .font(.system(size: 12.5, weight: .bold, design: .monospaced))
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
-                Text(sub.cycle.displayName)
-                    .font(.system(size: 10))
+                Text(l10n.cycleName(sub.cycle))
+                    .font(.system(size: 9.5))
                     .foregroundStyle(OctopusTheme.mutedText(colorScheme))
             }
 
@@ -178,31 +175,31 @@ struct SearchSubscriptionsView: View {
                     store.jumpToMonth(containing: nextDate)
                 } label: {
                     Image(systemName: "calendar")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-                        .frame(width: 24, height: 24)
+                        .frame(width: 22, height: 22)
                         .background(Circle().fill(OctopusTheme.dayCellBackground(colorScheme)))
                 }
                 .buttonStyle(.plain)
-                .help("在日历中定位")
+                .help(l10n.locateInCalendar)
             }
 
             Button {
                 store.activePanel = .editor(sub, defaultDate: nil)
             } label: {
                 Image(systemName: "pencil")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-                    .frame(width: 24, height: 24)
+                    .frame(width: 22, height: 22)
                     .background(Circle().fill(OctopusTheme.dayCellBackground(colorScheme)))
             }
             .buttonStyle(.plain)
-            .help("编辑")
+            .help(l10n.edit)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 7)
         .background(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(OctopusTheme.dayCellBackground(colorScheme).opacity(0.6))
         )
     }
@@ -210,10 +207,10 @@ struct SearchSubscriptionsView: View {
     private func filterChip(title: String, active: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(active ? .white : OctopusTheme.secondaryText(colorScheme))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 3.5)
                 .background(
                     Capsule().fill(active ? OctopusTheme.accentOrange : OctopusTheme.dayCellBackground(colorScheme))
                 )
@@ -225,17 +222,17 @@ struct SearchSubscriptionsView: View {
         Button {
             store.activePanel = .calendar
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: 3) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 11, weight: .semibold))
-                Text("日历")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 10.5, weight: .semibold))
+                Text(l10n.calendarBack)
+                    .font(.system(size: 11.5, weight: .medium))
             }
             .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
             .padding(.horizontal, 9)
-            .padding(.vertical, 5)
+            .padding(.vertical, 4)
             .background(Capsule().fill(OctopusTheme.pillButtonBackground(colorScheme)))
-            .overlay(Capsule().strokeBorder(OctopusTheme.pillButtonBorder(colorScheme), lineWidth: 1))
+            .overlay(Capsule().strokeBorder(OctopusTheme.pillButtonBorder(colorScheme), lineWidth: 0.9))
         }
         .buttonStyle(.plain)
     }

@@ -6,6 +6,7 @@ import OctopusCore
 struct SettingsView: View {
     @Bindable var store: SubscriptionViewModel
     @Environment(\.colorScheme) private var colorScheme
+    private var l10n: L10n { store.l10n }
 
     @State private var feedbackMessage: String?
     private var notificationManager: NotificationManager { NotificationManager.shared }
@@ -13,42 +14,63 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button {
                     store.activePanel = .calendar
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text("日历")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 10.5, weight: .semibold))
+                        Text(l10n.calendarBack)
+                            .font(.system(size: 11.5, weight: .medium))
                     }
                     .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                     .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 4)
                     .background(Capsule().fill(OctopusTheme.pillButtonBackground(colorScheme)))
-                    .overlay(Capsule().strokeBorder(OctopusTheme.pillButtonBorder(colorScheme), lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(OctopusTheme.pillButtonBorder(colorScheme), lineWidth: 0.9))
                 }
                 .buttonStyle(.plain)
 
-                Text("偏好设置与备份")
-                    .font(.system(size: 14, weight: .semibold))
+                Text(l10n.settingsTitle)
+                    .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
 
                 Spacer()
             }
             .padding(.horizontal, 12)
             .padding(.top, 11)
-            .padding(.bottom, 8)
+            .padding(.bottom, 9)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    // Appearance & Base Currency
-                    sectionCard(title: "显示与币种") {
+                VStack(alignment: .leading, spacing: 11) {
+                    // Display, Language & Base Currency
+                    sectionCard(title: l10n.sectionDisplay) {
                         HStack {
-                            Text("外观模式")
-                                .font(.system(size: 12))
+                            Text(l10n.languageLabel)
+                                .font(.system(size: 11.5))
+                            Spacer()
+                            Picker("", selection: Binding(
+                                get: { store.settings.language },
+                                set: { newVal in
+                                    store.settings.language = newVal
+                                    store.settings.updatedAt = Date()
+                                    store.save()
+                                }
+                            )) {
+                                ForEach(AppLanguage.allCases) { lang in
+                                    Text(l10n.languageName(lang)).tag(lang)
+                                }
+                            }
+                            .labelsHidden()
+                            .frame(width: 150)
+                        }
+
+                        Divider()
+
+                        HStack {
+                            Text(l10n.appearanceLabel)
+                                .font(.system(size: 11.5))
                             Spacer()
                             Picker("", selection: Binding(
                                 get: { store.settings.appearance },
@@ -59,19 +81,19 @@ struct SettingsView: View {
                                 }
                             )) {
                                 ForEach(AppAppearance.allCases) { mode in
-                                    Text(mode.displayName).tag(mode)
+                                    Text(l10n.appearanceName(mode)).tag(mode)
                                 }
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
-                            .frame(width: 180)
+                            .frame(width: 196)
                         }
 
                         Divider()
 
                         HStack {
-                            Text("主汇总币种")
-                                .font(.system(size: 12))
+                            Text(l10n.baseCurrencyLabel)
+                                .font(.system(size: 11.5))
                             Spacer()
                             Picker("", selection: Binding(
                                 get: { store.settings.baseCurrency },
@@ -82,16 +104,16 @@ struct SettingsView: View {
                                 }
                             )) {
                                 ForEach(CurrencyCode.allCases) { code in
-                                    Text(code.displayName).tag(code)
+                                    Text(l10n.currencyName(code)).tag(code)
                                 }
                             }
                             .labelsHidden()
-                            .frame(width: 170)
+                            .frame(width: 150)
                         }
                     }
 
                     // Notifications & Launch at Login
-                    sectionCard(title: "到期提醒与系统集成") {
+                    sectionCard(title: l10n.sectionNotifications) {
                         Toggle(isOn: Binding(
                             get: { store.settings.notificationsEnabled },
                             set: { enabled in
@@ -104,10 +126,10 @@ struct SettingsView: View {
                             }
                         )) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("开启系统到期提醒通知")
-                                    .font(.system(size: 12))
-                                Text("状态：\(notificationManager.authorizationStatusText)")
-                                    .font(.system(size: 10))
+                                Text(l10n.enableNotifications)
+                                    .font(.system(size: 11.5))
+                                Text(l10n.statusPrefix(notificationManager.statusText(l10n: l10n), lastTime: nil))
+                                    .font(.system(size: 9.5))
                                     .foregroundStyle(OctopusTheme.mutedText(colorScheme))
                             }
                         }
@@ -116,7 +138,7 @@ struct SettingsView: View {
 
                         if store.settings.notificationsEnabled {
                             HStack(spacing: 6) {
-                                Text("提前")
+                                Text(l10n.advanceLabel)
                                     .font(.system(size: 11))
                                 Picker("", selection: Binding(
                                     get: { store.settings.defaultReminderDaysBefore },
@@ -126,15 +148,15 @@ struct SettingsView: View {
                                         store.save()
                                     }
                                 )) {
-                                    Text("当天").tag(0)
-                                    Text("1 天").tag(1)
-                                    Text("3 天").tag(3)
-                                    Text("7 天").tag(7)
+                                    Text(l10n.remindSameDay).tag(0)
+                                    Text(l10n.remindDaysBefore(1)).tag(1)
+                                    Text(l10n.remindDaysBefore(3)).tag(3)
+                                    Text(l10n.remindDaysBefore(7)).tag(7)
                                 }
                                 .labelsHidden()
-                                .frame(width: 64)
+                                .frame(width: 78)
 
-                                Text("时刻")
+                                Text(l10n.timeLabel)
                                     .font(.system(size: 11))
                                 Picker("", selection: Binding(
                                     get: { store.settings.reminderHour },
@@ -153,9 +175,9 @@ struct SettingsView: View {
 
                                 Spacer(minLength: 4)
 
-                                Button("测试") {
+                                Button(l10n.testBtn) {
                                     Task {
-                                        feedbackMessage = await notificationManager.sendTestNotification()
+                                        feedbackMessage = await notificationManager.sendTestNotification(l10n: l10n)
                                     }
                                 }
                                 .buttonStyle(.bordered)
@@ -175,11 +197,11 @@ struct SettingsView: View {
                             }
                         )) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("登录 macOS 时自动启动 Octopus")
-                                    .font(.system(size: 12))
+                                Text(l10n.launchAtLogin)
+                                    .font(.system(size: 11.5))
                                 if let note = launchManager.statusNote {
                                     Text(note)
-                                        .font(.system(size: 10))
+                                        .font(.system(size: 9.5))
                                         .foregroundStyle(OctopusTheme.accentOrange)
                                 }
                             }
@@ -189,13 +211,13 @@ struct SettingsView: View {
                     }
 
                     // Custom Exchange Rates
-                    sectionCard(title: "自定义汇率（相对 1 USD）") {
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    sectionCard(title: l10n.sectionRates) {
+                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 7) {
                             ForEach(CurrencyCode.allCases.filter { $0 != .usd }) { code in
-                                HStack(spacing: 6) {
+                                HStack(spacing: 5) {
                                     Text(code.rawValue)
-                                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                                        .frame(width: 34, alignment: .leading)
+                                        .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                                        .frame(width: 32, alignment: .leading)
                                     TextField(
                                         "",
                                         value: Binding(
@@ -211,27 +233,27 @@ struct SettingsView: View {
                                         format: .number.precision(.fractionLength(0...4))
                                     )
                                     .textFieldStyle(.roundedBorder)
-                                    .font(.system(size: 11.5, design: .monospaced))
+                                    .font(.system(size: 11, design: .monospaced))
                                 }
                             }
                         }
 
                         HStack {
                             Spacer()
-                            Button("恢复默认汇率") {
+                            Button(l10n.resetDefaultRates) {
                                 store.settings.exchangeRatesPerUSD = AppSettings.defaultRates
                                 store.settings.updatedAt = Date()
                                 store.save()
-                                feedbackMessage = "已恢复默认参考汇率"
+                                feedbackMessage = l10n.ratesResetDone
                             }
-                            .font(.system(size: 11))
+                            .font(.system(size: 10.5))
                             .buttonStyle(.plain)
                             .foregroundStyle(OctopusTheme.accentOrange)
                         }
                     }
 
                     // iCloud Sync
-                    sectionCard(title: "iCloud 跨设备同步") {
+                    sectionCard(title: l10n.sectionICloud) {
                         Toggle(isOn: Binding(
                             get: { store.settings.iCloudSyncEnabled },
                             set: { enabled in
@@ -241,15 +263,15 @@ struct SettingsView: View {
                                 if enabled {
                                     store.syncWithICloudNow()
                                 } else {
-                                    store.iCloudStatusText = "未开启"
+                                    store.iCloudStatusText = l10n.statusOff
                                 }
                             }
                         )) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("通过 iCloud Drive 同步订阅与汇率")
-                                    .font(.system(size: 12))
+                                Text(l10n.enableICloud)
+                                    .font(.system(size: 11.5))
                                 Text(iCloudSubtitle)
-                                    .font(.system(size: 10))
+                                    .font(.system(size: 9.5))
                                     .foregroundStyle(OctopusTheme.mutedText(colorScheme))
                             }
                         }
@@ -258,11 +280,11 @@ struct SettingsView: View {
 
                         if store.settings.iCloudSyncEnabled {
                             HStack {
-                                Text("自动基于时间戳无冲突合并多台 Mac 数据")
-                                    .font(.system(size: 10.5))
+                                Text(l10n.iCloudDesc)
+                                    .font(.system(size: 10))
                                     .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                                 Spacer()
-                                Button(store.isSyncing ? "同步中..." : "立即同步") {
+                                Button(store.isSyncing ? l10n.syncing : l10n.syncNow) {
                                     store.syncWithICloudNow()
                                 }
                                 .buttonStyle(.bordered)
@@ -273,13 +295,13 @@ struct SettingsView: View {
                     }
 
                     // Backup & Restore
-                    sectionCard(title: "数据导入与导出（JSON）") {
-                        HStack(spacing: 8) {
+                    sectionCard(title: l10n.sectionBackup) {
+                        HStack(spacing: 6) {
                             Button {
                                 exportBackup()
                             } label: {
-                                Label("导出 JSON 备份", systemImage: "square.and.arrow.up")
-                                    .font(.system(size: 11.5, weight: .medium))
+                                Label(l10n.exportJson, systemImage: "square.and.arrow.up")
+                                    .font(.system(size: 11, weight: .medium))
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
@@ -288,8 +310,8 @@ struct SettingsView: View {
                             Button {
                                 importBackup(mode: .merge)
                             } label: {
-                                Label("合并导入", systemImage: "square.and.arrow.down")
-                                    .font(.system(size: 11.5, weight: .medium))
+                                Label(l10n.mergeImport, systemImage: "square.and.arrow.down")
+                                    .font(.system(size: 11, weight: .medium))
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
@@ -298,29 +320,29 @@ struct SettingsView: View {
                             Button {
                                 importBackup(mode: .replace)
                             } label: {
-                                Text("覆盖导入")
-                                    .font(.system(size: 11.5, weight: .medium))
+                                Text(l10n.replaceImport)
+                                    .font(.system(size: 11, weight: .medium))
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                         }
 
                         HStack {
-                            Button("载入示例数据") {
+                            Button(l10n.loadDemoData) {
                                 store.subscriptions = SampleData.makeDemoSubscriptions()
                                 store.save()
-                                feedbackMessage = "已载入示例订阅数据"
+                                feedbackMessage = l10n.loadedDemoFeedback
                             }
-                            .font(.system(size: 11))
+                            .font(.system(size: 10.5))
                             .buttonStyle(.plain)
                             .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
 
                             Spacer()
 
-                            Button("退出 Octopus") {
+                            Button(l10n.quitApp) {
                                 NSApplication.shared.terminate(nil)
                             }
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.system(size: 10.5, weight: .medium))
                             .buttonStyle(.plain)
                             .foregroundStyle(.red)
                         }
@@ -329,14 +351,14 @@ struct SettingsView: View {
 
                     if let feedbackMessage {
                         Text(feedbackMessage)
-                            .font(.system(size: 11.5, weight: .medium))
+                            .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(OctopusTheme.accentOrange)
                             .padding(.horizontal, 4)
                     }
                 }
                 .padding(10)
             }
-            .frame(maxHeight: 375)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(OctopusTheme.innerCardBackground(colorScheme))
@@ -346,10 +368,10 @@ struct SettingsView: View {
                     .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 0.9)
             )
             .padding(.horizontal, 8)
-            .padding(.bottom, 9)
+            .padding(.bottom, 10)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 364)
         .task {
             await notificationManager.refreshStatus()
             launchManager.refresh()
@@ -357,35 +379,38 @@ struct SettingsView: View {
     }
 
     private func sectionCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 7) {
             Text(title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 10.5, weight: .semibold))
                 .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 7) {
                 content()
             }
-            .padding(10)
+            .padding(9)
             .background(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(OctopusTheme.dayCellBackground(colorScheme).opacity(0.75))
             )
         }
     }
 
     private var iCloudSubtitle: String {
-        if let last = store.lastSyncedAt {
+        let status = store.settings.iCloudSyncEnabled
+            ? (store.isSyncing ? l10n.syncing : (store.lastSyncedAt != nil ? l10n.statusSynced : l10n.statusPending))
+            : l10n.statusOff
+        if let last = store.lastSyncedAt, store.settings.iCloudSyncEnabled {
             let fmt = DateFormatter()
             fmt.dateFormat = "HH:mm:ss"
-            return "状态：\(store.iCloudStatusText)（上次同步 \(fmt.string(from: last))）"
+            return l10n.statusPrefix(status, lastTime: fmt.string(from: last))
         }
-        return "状态：\(store.iCloudStatusText)"
+        return l10n.statusPrefix(status, lastTime: nil)
     }
 
     private func exportBackup() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "octopus-subscriptions-backup.json"
-        panel.title = "导出 Octopus 订阅备份"
+        panel.title = l10n.exportPanelTitle
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK, let url = panel.url {
             do {
@@ -396,9 +421,9 @@ struct SettingsView: View {
                 )
                 let data = try BackupCodec.encode(snapshot)
                 try data.write(to: url, options: .atomic)
-                feedbackMessage = "已导出至 \(url.lastPathComponent)"
+                feedbackMessage = l10n.exportedTo(url.lastPathComponent)
             } catch {
-                feedbackMessage = "导出失败：\(error.localizedDescription)"
+                feedbackMessage = error.localizedDescription
             }
         }
     }
@@ -407,7 +432,7 @@ struct SettingsView: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
-        panel.title = mode == .merge ? "选择要合并导入的 JSON 备份" : "选择要覆盖导入的 JSON 备份"
+        panel.title = mode == .merge ? l10n.importMergeTitle : l10n.importReplaceTitle
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK, let url = panel.url {
             do {
@@ -418,9 +443,9 @@ struct SettingsView: View {
                 store.subscriptions = result.subscriptions
                 store.settings = result.settings
                 store.save()
-                feedbackMessage = "导入成功（当前共 \(store.activeSubscriptions.count) 条订阅）"
+                feedbackMessage = l10n.importedCount(store.activeSubscriptions.count)
             } catch {
-                feedbackMessage = "导入失败：JSON 格式无效或文件损坏"
+                feedbackMessage = l10n.importFailed
             }
         }
     }

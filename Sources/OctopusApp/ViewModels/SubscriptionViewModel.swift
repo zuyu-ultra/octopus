@@ -167,11 +167,12 @@ final class SubscriptionViewModel {
 
     // MARK: - Calendar Navigation
 
+    var l10n: L10n {
+        L10n(appLanguage: settings.language)
+    }
+
     var displayedMonthTitle: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "MMMM, yyyy"
-        return formatter.string(from: displayedMonth)
+        l10n.monthTitle(for: displayedMonth)
     }
 
     var preferredColorScheme: ColorScheme? {

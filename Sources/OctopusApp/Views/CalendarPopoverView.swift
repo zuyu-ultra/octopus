@@ -7,7 +7,7 @@ struct CalendarPopoverView: View {
     @State private var hoveredDayID: String?
     @State private var showTotalPopover = false
 
-    private let weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+    private var l10n: L10n { store.l10n }
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4.5), count: 7)
 
     var body: some View {
@@ -19,14 +19,15 @@ struct CalendarPopoverView: View {
 
             innerCalendarCard
                 .padding(.horizontal, 8)
+                .frame(maxHeight: .infinity)
 
             footerBar
                 .padding(.horizontal, 12)
                 .padding(.top, 8)
-                .padding(.bottom, 9)
+                .padding(.bottom, 10)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 364)
     }
 
     // MARK: - Top Header
@@ -39,7 +40,7 @@ struct CalendarPopoverView: View {
                 .fixedSize()
 
             Button(action: { store.goToToday() }) {
-                Text("Today")
+                Text(l10n.today)
                     .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                     .padding(.horizontal, 9)
@@ -56,10 +57,10 @@ struct CalendarPopoverView: View {
             .buttonStyle(.plain)
 
             HStack(spacing: 1) {
-                navIconButton(systemName: "chevron.left", help: "上个月") {
+                navIconButton(systemName: "chevron.left", help: l10n.previousMonth) {
                     store.previousMonth()
                 }
-                navIconButton(systemName: "chevron.right", help: "下个月") {
+                navIconButton(systemName: "chevron.right", help: l10n.nextMonth) {
                     store.nextMonth()
                 }
             }
@@ -80,7 +81,7 @@ struct CalendarPopoverView: View {
                     )
             }
             .buttonStyle(.plain)
-            .help("新增订阅")
+            .help(l10n.addSubscription)
         }
     }
 
@@ -102,7 +103,7 @@ struct CalendarPopoverView: View {
         VStack(spacing: 6) {
             // Weekday pills
             LazyVGrid(columns: columns, spacing: 4.5) {
-                ForEach(weekdays, id: \.self) { day in
+                ForEach(l10n.weekdays, id: \.self) { day in
                     Text(day)
                         .font(.system(size: 8.5, weight: .semibold, design: .rounded))
                         .tracking(0.4)
@@ -117,17 +118,21 @@ struct CalendarPopoverView: View {
             }
 
             // Day grid
+            let cells = store.calendarCells
+            let cellHeight: CGFloat = cells.count > 35 ? 39 : 46
             LazyVGrid(columns: columns, spacing: 4.5) {
-                ForEach(store.calendarCells) { cell in
-                    dayCellView(cell)
+                ForEach(cells) { cell in
+                    dayCellView(cell, height: cellHeight)
                 }
             }
+
+            Spacer(minLength: 0)
 
             // Legend & Subscription Count Row
             HStack(spacing: 8) {
                 HStack(spacing: 9) {
-                    legendDot(color: OctopusTheme.monthlyDot, title: "MONTHLY")
-                    legendDot(color: OctopusTheme.yearlyDot, title: "YEARLY")
+                    legendDot(color: OctopusTheme.monthlyDot, title: l10n.monthlyLegend)
+                    legendDot(color: OctopusTheme.yearlyDot, title: l10n.yearlyLegend)
                 }
 
                 Spacer()
@@ -136,7 +141,7 @@ struct CalendarPopoverView: View {
                     Text("\(store.monthSummary.totalActiveSubscriptions)")
                         .font(.system(size: 9.5, weight: .bold, design: .monospaced))
                         .foregroundStyle(OctopusTheme.primaryText(colorScheme))
-                    Text("SUBSCRIPTIONS")
+                    Text(l10n.subscriptionsLabel)
                         .font(.system(size: 8.5, weight: .medium))
                         .tracking(0.3)
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
@@ -146,16 +151,17 @@ struct CalendarPopoverView: View {
                     Text("\(store.monthSummary.newThisMonthCount)")
                         .font(.system(size: 9.5, weight: .bold, design: .monospaced))
                         .foregroundStyle(OctopusTheme.primaryText(colorScheme))
-                    Text("NEW")
+                    Text(l10n.newLabel)
                         .font(.system(size: 8.5, weight: .medium))
                         .tracking(0.3)
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                 }
             }
-            .padding(.top, 4)
+            .padding(.top, 2)
             .padding(.horizontal, 2)
         }
         .padding(9)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(OctopusTheme.innerCardBackground(colorScheme))
@@ -167,7 +173,7 @@ struct CalendarPopoverView: View {
         )
     }
 
-    private func dayCellView(_ cell: CalendarDayCell) -> some View {
+    private func dayCellView(_ cell: CalendarDayCell, height: CGFloat) -> some View {
         let isHovered = hoveredDayID == cell.id
 
         return Button {
@@ -189,7 +195,6 @@ struct CalendarPopoverView: View {
                             .strokeBorder(cellBorder(cell, isHovered: isHovered), lineWidth: cell.isToday ? 1.15 : 0.9)
                     )
 
-                // Cycle indicator dot(s) in top-right corner
                 if !cell.subscriptions.isEmpty {
                     HStack(spacing: 1.5) {
                         if cell.hasMonthly {
@@ -207,7 +212,6 @@ struct CalendarPopoverView: View {
                     .padding(.trailing, 4)
                 }
 
-                // Day number + icons
                 VStack(spacing: 2) {
                     Text("\(cell.dayNumber)")
                         .font(.system(size: 10, weight: cell.isToday ? .bold : .medium, design: .monospaced))
@@ -225,7 +229,7 @@ struct CalendarPopoverView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(height: 44)
+            .frame(height: height)
             .contentShape(RoundedRectangle(cornerRadius: 8.5, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -260,32 +264,20 @@ struct CalendarPopoverView: View {
     }
 
     private func cellBackground(_ cell: CalendarDayCell) -> Color {
-        if cell.isToday {
-            return OctopusTheme.todayCellBackground(colorScheme)
-        }
-        if !cell.isInCurrentMonth {
-            return OctopusTheme.outOfMonthCellBackground(colorScheme)
-        }
+        if cell.isToday { return OctopusTheme.todayCellBackground(colorScheme) }
+        if !cell.isInCurrentMonth { return OctopusTheme.outOfMonthCellBackground(colorScheme) }
         return OctopusTheme.dayCellBackground(colorScheme)
     }
 
     private func cellBorder(_ cell: CalendarDayCell, isHovered: Bool) -> Color {
-        if cell.isToday {
-            return OctopusTheme.todayCellBorder(colorScheme)
-        }
-        if isHovered && cell.isInCurrentMonth {
-            return OctopusTheme.dayCellHoverBorder(colorScheme)
-        }
+        if cell.isToday { return OctopusTheme.todayCellBorder(colorScheme) }
+        if isHovered && cell.isInCurrentMonth { return OctopusTheme.dayCellHoverBorder(colorScheme) }
         return Color.clear
     }
 
     private func dayNumberColor(_ cell: CalendarDayCell) -> Color {
-        if cell.isToday {
-            return OctopusTheme.accentOrange
-        }
-        if !cell.isInCurrentMonth {
-            return OctopusTheme.mutedText(colorScheme)
-        }
+        if cell.isToday { return OctopusTheme.accentOrange }
+        if !cell.isInCurrentMonth { return OctopusTheme.mutedText(colorScheme) }
         return OctopusTheme.secondaryText(colorScheme)
     }
 
@@ -306,14 +298,29 @@ struct CalendarPopoverView: View {
     private var footerBar: some View {
         HStack(spacing: 4) {
             Menu {
-                Button("偏好设置与汇率...") {
+                Button(l10n.preferencesAndRates) {
                     store.activePanel = .settings
                 }
-                Button("切换外观（当前：\(store.settings.appearance.displayName)）") {
+                Button(l10n.switchAppearanceMenu(store.settings.appearance)) {
                     store.cycleAppearance()
                 }
+                Menu(l10n.languageLabel) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Button {
+                            store.settings.language = lang
+                            store.settings.updatedAt = Date()
+                            store.save()
+                        } label: {
+                            if store.settings.language == lang {
+                                Label(l10n.languageName(lang), systemImage: "checkmark")
+                            } else {
+                                Text(l10n.languageName(lang))
+                            }
+                        }
+                    }
+                }
                 Divider()
-                Button("退出 Octopus") {
+                Button(l10n.quitApp) {
                     NSApplication.shared.terminate(nil)
                 }
             } label: {
@@ -327,15 +334,15 @@ struct CalendarPopoverView: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("更多与设置")
+            .help(l10n.moreAndSettings)
 
-            footerIconButton(systemName: "magnifyingglass", help: "搜索与筛选订阅") {
+            footerIconButton(systemName: "magnifyingglass", help: l10n.searchAndFilter) {
                 store.activePanel = .search
             }
-            footerIconButton(systemName: "arrow.down.to.line", help: "导入 / 导出备份") {
+            footerIconButton(systemName: "arrow.down.to.line", help: l10n.importAndExport) {
                 store.activePanel = .settings
             }
-            footerIconButton(systemName: "sparkles", help: "即将到期与花费洞察") {
+            footerIconButton(systemName: "sparkles", help: l10n.upcomingAndInsights) {
                 store.activePanel = .insights
             }
 
@@ -345,7 +352,7 @@ struct CalendarPopoverView: View {
                 showTotalPopover.toggle()
             } label: {
                 HStack(spacing: 4) {
-                    Text("MONTHLY TOTAL:")
+                    Text(l10n.monthlyTotalLabel)
                         .font(.system(size: 9, weight: .medium))
                         .tracking(0.35)
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
@@ -357,25 +364,25 @@ struct CalendarPopoverView: View {
             .buttonStyle(.plain)
             .popover(isPresented: $showTotalPopover, arrowEdge: .top) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("费用概览（主币种 \(store.settings.baseCurrency.rawValue)）")
+                    Text(l10n.spendOverviewTitle(store.settings.baseCurrency))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                     HStack {
-                        Text("月均折算")
+                        Text(l10n.monthlyNormalized)
                         Spacer()
                         Text(store.formattedMonthlyTotal())
                             .fontWeight(.semibold)
                             .monospacedDigit()
                     }
                     HStack {
-                        Text("本月实际应付")
+                        Text(l10n.dueThisMonth)
                         Spacer()
                         Text(store.formattedDueThisMonth())
                             .fontWeight(.semibold)
                             .monospacedDigit()
                     }
                     HStack {
-                        Text("预计全年总计")
+                        Text(l10n.estimatedYearly)
                         Spacer()
                         Text(store.converter.format(amount: store.monthSummary.yearlyTotal, currency: store.settings.baseCurrency))
                             .fontWeight(.semibold)
@@ -384,7 +391,7 @@ struct CalendarPopoverView: View {
                 }
                 .font(.system(size: 11.5))
                 .padding(11)
-                .frame(width: 210)
+                .frame(width: 220)
             }
         }
     }

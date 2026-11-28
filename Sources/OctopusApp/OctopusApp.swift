@@ -58,6 +58,9 @@ private struct AppearanceOverrideModifier: ViewModifier {
 struct RootPopoverView: View {
     @Bindable var store: SubscriptionViewModel
 
+    static let popoverWidth: CGFloat = 380
+    static let popoverHeight: CGFloat = 424
+
     var body: some View {
         Group {
             switch store.activePanel {
@@ -75,6 +78,7 @@ struct RootPopoverView: View {
                 SettingsView(store: store)
             }
         }
+        .frame(width: Self.popoverWidth, height: Self.popoverHeight)
         .animation(.easeInOut(duration: 0.16), value: store.activePanel)
     }
 }

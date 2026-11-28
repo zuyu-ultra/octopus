@@ -6,47 +6,35 @@ struct DayDetailView: View {
     let date: Date
 
     @Environment(\.colorScheme) private var colorScheme
+    private var l10n: L10n { store.l10n }
 
     private var daySubscriptions: [Subscription] {
         store.subscriptions(on: date)
     }
 
-    private var dateTitle: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "yyyy年M月d日 EEEE"
-        return formatter.string(from: date)
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button {
                     store.activePanel = .calendar
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text("日历")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 10.5, weight: .semibold))
+                        Text(l10n.calendarBack)
+                            .font(.system(size: 11.5, weight: .medium))
                     }
                     .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                     .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(
-                        Capsule()
-                            .fill(OctopusTheme.pillButtonBackground(colorScheme))
-                    )
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(OctopusTheme.pillButtonBorder(colorScheme), lineWidth: 1)
-                    )
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(OctopusTheme.pillButtonBackground(colorScheme)))
+                    .overlay(Capsule().strokeBorder(OctopusTheme.pillButtonBorder(colorScheme), lineWidth: 0.9))
                 }
                 .buttonStyle(.plain)
 
-                Text(dateTitle)
-                    .font(.system(size: 14, weight: .semibold))
+                Text(l10n.dayDetailTitle(for: date))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                     .lineLimit(1)
 
@@ -58,27 +46,28 @@ struct DayDetailView: View {
                     Image(systemName: "plus")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: 30, height: 24)
+                        .frame(width: 32, height: 23)
                         .background(Capsule().fill(OctopusTheme.accentOrange))
                 }
                 .buttonStyle(.plain)
-                .help("在这一天新增订阅")
+                .help(l10n.addOnThisDayTooltip)
             }
             .padding(.horizontal, 12)
             .padding(.top, 11)
             .padding(.bottom, 9)
 
-            // Body card
+            // Body card fills uniform height
             VStack(spacing: 8) {
                 if daySubscriptions.isEmpty {
-                    VStack(spacing: 8) {
+                    Spacer()
+                    VStack(spacing: 10) {
                         Image(systemName: "calendar.badge.plus")
-                            .font(.system(size: 24))
+                            .font(.system(size: 28))
                             .foregroundStyle(OctopusTheme.mutedText(colorScheme))
-                        Text("当天没有到期的会员订阅")
-                            .font(.system(size: 12, weight: .medium))
+                        Text(l10n.noSubscriptionsOnDay)
+                            .font(.system(size: 12.5, weight: .medium))
                             .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-                        Button("在这一天添加订阅") {
+                        Button(l10n.addOnThisDay) {
                             store.activePanel = .editor(nil, defaultDate: date)
                         }
                         .buttonStyle(.borderedProminent)
@@ -86,19 +75,19 @@ struct DayDetailView: View {
                         .controlSize(.small)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 28)
+                    Spacer()
                 } else {
                     ScrollView {
-                        VStack(spacing: 6) {
+                        VStack(spacing: 7) {
                             ForEach(daySubscriptions) { sub in
                                 subscriptionRow(sub)
                             }
                         }
                     }
-                    .frame(maxHeight: 270)
                 }
             }
-            .padding(9)
+            .padding(10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(OctopusTheme.innerCardBackground(colorScheme))
@@ -108,49 +97,50 @@ struct DayDetailView: View {
                     .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 0.9)
             )
             .padding(.horizontal, 8)
-            .padding(.bottom, 9)
+            .padding(.bottom, 10)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 364)
     }
 
     private func subscriptionRow(_ sub: Subscription) -> some View {
-        HStack(spacing: 12) {
-            ServiceIconView(icon: sub.icon, name: sub.name, size: 32)
-                .padding(6)
+        HStack(spacing: 10) {
+            ServiceIconView(icon: sub.icon, name: sub.name, size: 28)
+                .padding(5)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(OctopusTheme.dayCellBackground(colorScheme))
                 )
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 2.5) {
+                HStack(spacing: 5) {
                     Text(sub.name)
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(OctopusTheme.primaryText(colorScheme))
+                        .lineLimit(1)
                     cyclePill(sub.cycle)
                 }
                 if !sub.notes.isEmpty {
                     Text(sub.notes)
-                        .font(.system(size: 11))
+                        .font(.system(size: 10.5))
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                         .lineLimit(1)
                 } else if let days = store.engine.daysUntilNextBilling(for: sub) {
-                    Text(days == 0 ? "今天扣费/刷新" : "距下次刷新还有 \(days) 天")
-                        .font(.system(size: 11))
+                    Text(l10n.daysUntilRenewal(days))
+                        .font(.system(size: 10.5))
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                 }
             }
 
-            Spacer()
+            Spacer(minLength: 4)
 
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: 1.5) {
                 Text(store.formattedPrice(for: sub))
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                 if let converted = store.formattedConvertedPrice(for: sub) {
                     Text(converted)
-                        .font(.system(size: 10.5, design: .monospaced))
+                        .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(OctopusTheme.mutedText(colorScheme))
                 }
             }
@@ -160,41 +150,41 @@ struct DayDetailView: View {
                     store.activePanel = .editor(sub, defaultDate: nil)
                 } label: {
                     Image(systemName: "pencil")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-                        .frame(width: 24, height: 24)
+                        .frame(width: 22, height: 22)
                         .background(Circle().fill(OctopusTheme.dayCellBackground(colorScheme)))
                 }
                 .buttonStyle(.plain)
-                .help("编辑")
+                .help(l10n.edit)
 
                 Button {
                     store.deleteSubscription(id: sub.id)
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(.red.opacity(0.85))
-                        .frame(width: 24, height: 24)
+                        .frame(width: 22, height: 22)
                         .background(Circle().fill(OctopusTheme.dayCellBackground(colorScheme)))
                 }
                 .buttonStyle(.plain)
-                .help("删除")
+                .help(l10n.delete)
             }
         }
-        .padding(10)
+        .padding(9)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
                 .fill(OctopusTheme.dayCellBackground(colorScheme).opacity(0.65))
         )
     }
 
     private func cyclePill(_ cycle: BillingCycle) -> some View {
         let color = cycle == .monthly ? OctopusTheme.monthlyDot : OctopusTheme.yearlyDot
-        return Text(cycle.displayName)
-            .font(.system(size: 9.5, weight: .semibold))
+        return Text(l10n.cycleName(cycle))
+            .font(.system(size: 9, weight: .semibold))
             .foregroundStyle(color)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
+            .padding(.horizontal, 5.5)
+            .padding(.vertical, 1.5)
             .background(Capsule().fill(color.opacity(0.14)))
     }
 }

@@ -4,6 +4,7 @@ import OctopusCore
 struct InsightsView: View {
     @Bindable var store: SubscriptionViewModel
     @Environment(\.colorScheme) private var colorScheme
+    private var l10n: L10n { store.l10n }
 
     private let insightsEngine = InsightsEngine()
 
@@ -18,58 +19,56 @@ struct InsightsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button {
                     store.activePanel = .calendar
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text("日历")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 10.5, weight: .semibold))
+                        Text(l10n.calendarBack)
+                            .font(.system(size: 11.5, weight: .medium))
                     }
                     .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                     .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 4)
                     .background(Capsule().fill(OctopusTheme.pillButtonBackground(colorScheme)))
-                    .overlay(Capsule().strokeBorder(OctopusTheme.pillButtonBorder(colorScheme), lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(OctopusTheme.pillButtonBorder(colorScheme), lineWidth: 0.9))
                 }
                 .buttonStyle(.plain)
 
-                Text("即将到期与花费洞察")
-                    .font(.system(size: 14, weight: .semibold))
+                Text(l10n.insightsTitle)
+                    .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                 Spacer()
             }
             .padding(.horizontal, 12)
             .padding(.top, 11)
-            .padding(.bottom, 8)
+            .padding(.bottom, 9)
 
-            VStack(spacing: 12) {
-                // KPI Cards
+            VStack(spacing: 10) {
                 HStack(spacing: 8) {
                     kpiCard(
-                        title: "月均折算支出",
+                        title: l10n.monthlySpendCard,
                         value: store.converter.format(amount: insights.normalizedMonthlyTotal, currency: store.settings.baseCurrency),
-                        subtitle: "共 \(insights.activeCount) 个活跃订阅"
+                        subtitle: l10n.activeCountSubtitle(insights.activeCount)
                     )
                     kpiCard(
-                        title: "预计全年支出",
+                        title: l10n.yearlySpendCard,
                         value: store.converter.format(amount: insights.yearlyTotal, currency: store.settings.baseCurrency),
-                        subtitle: "主币种 \(store.settings.baseCurrency.rawValue)"
+                        subtitle: l10n.baseCurrencySubtitle(store.settings.baseCurrency)
                     )
                 }
 
-                // Monthly vs Yearly ratio bar
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 5) {
+                    let mPct = Int(round(insights.monthlyShareRatio * 100))
                     HStack {
-                        Text("周期支出占比")
-                            .font(.system(size: 11, weight: .semibold))
+                        Text(l10n.cycleBreakdown)
+                            .font(.system(size: 10.5, weight: .semibold))
                             .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                         Spacer()
-                        Text("按月 \(Int(round(insights.monthlyShareRatio * 100)))% · 按年 \(Int(round((1 - insights.monthlyShareRatio) * 100)))%")
-                            .font(.system(size: 10.5, design: .monospaced))
+                        Text(l10n.cycleShareText(monthlyPct: mPct, yearlyPct: 100 - mPct))
+                            .font(.system(size: 10, design: .monospaced))
                             .foregroundStyle(OctopusTheme.mutedText(colorScheme))
                     }
 
@@ -82,26 +81,26 @@ struct InsightsView: View {
                                 .fill(OctopusTheme.yearlyDot)
                         }
                     }
-                    .frame(height: 7)
+                    .frame(height: 6)
                 }
-                .padding(10)
+                .padding(9)
                 .background(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(OctopusTheme.dayCellBackground(colorScheme))
                 )
 
-                // Upcoming 30 days list
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("未来 30 天即将扣费 / 刷新")
-                        .font(.system(size: 11.5, weight: .semibold))
+                    Text(l10n.upcoming30Days)
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
 
                     if insights.upcomingRenewals.isEmpty {
-                        Text("未来 30 天内暂无即将到期的订阅")
+                        Spacer()
+                        Text(l10n.noUpcoming30Days)
                             .font(.system(size: 12))
                             .foregroundStyle(OctopusTheme.mutedText(colorScheme))
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 24)
+                        Spacer()
                     } else {
                         ScrollView {
                             VStack(spacing: 6) {
@@ -110,11 +109,12 @@ struct InsightsView: View {
                                 }
                             }
                         }
-                        .frame(maxHeight: 185)
                     }
                 }
+                .frame(maxHeight: .infinity)
             }
-            .padding(9)
+            .padding(10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(OctopusTheme.innerCardBackground(colorScheme))
@@ -124,80 +124,78 @@ struct InsightsView: View {
                     .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 0.9)
             )
             .padding(.horizontal, 8)
-            .padding(.bottom, 9)
+            .padding(.bottom, 10)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 364)
     }
 
     private func kpiCard(title: String, value: String, subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
             Text(value)
-                .font(.system(size: 16, weight: .bold, design: .monospaced))
+                .font(.system(size: 15, weight: .bold, design: .monospaced))
                 .foregroundStyle(OctopusTheme.primaryText(colorScheme))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(subtitle)
-                .font(.system(size: 10))
+                .font(.system(size: 9.5))
                 .foregroundStyle(OctopusTheme.mutedText(colorScheme))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
+        .padding(9)
         .background(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(OctopusTheme.dayCellBackground(colorScheme))
         )
     }
 
     private func upcomingRow(_ item: UpcomingRenewal) -> some View {
         let urgent = item.daysUntil <= 3
-        let dateFormatter: DateFormatter = {
-            let f = DateFormatter()
-            f.dateFormat = "M月d日"
-            return f
-        }()
 
         return Button {
             store.activePanel = .editor(item.subscription, defaultDate: nil)
         } label: {
-            HStack(spacing: 10) {
-                ServiceIconView(icon: item.subscription.icon, name: item.subscription.name, size: 24)
+            HStack(spacing: 9) {
+                ServiceIconView(icon: item.subscription.icon, name: item.subscription.name, size: 22)
                     .padding(4)
                     .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(OctopusTheme.innerCardBackground(colorScheme))
                     )
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1.5) {
                     Text(item.subscription.name)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(OctopusTheme.primaryText(colorScheme))
-                    Text("\(dateFormatter.string(from: item.nextBillingDate)) · \(item.subscription.cycle.displayName)")
-                        .font(.system(size: 10.5))
+                        .lineLimit(1)
+                    Text("\(l10n.shortMonthDay(for: item.nextBillingDate)) · \(l10n.cycleName(item.subscription.cycle))")
+                        .font(.system(size: 10))
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                 }
 
-                Spacer()
+                Spacer(minLength: 4)
 
                 Text(store.formattedPrice(for: item.subscription))
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
 
-                Text(item.daysUntil == 0 ? "今天" : "\(item.daysUntil) 天后")
-                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                Text(l10n.countdownBadge(item.daysUntil))
+                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
                     .foregroundStyle(urgent ? .white : OctopusTheme.secondaryText(colorScheme))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
+                    .padding(.horizontal, 6.5)
+                    .padding(.vertical, 2.5)
                     .background(
                         Capsule()
                             .fill(urgent ? OctopusTheme.accentOrange : OctopusTheme.innerCardBackground(colorScheme))
                     )
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 6.5)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(OctopusTheme.dayCellBackground(colorScheme).opacity(0.65))
             )
         }

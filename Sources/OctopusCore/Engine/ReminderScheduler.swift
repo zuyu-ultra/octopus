@@ -64,9 +64,14 @@ public struct ReminderPlanner: Sendable {
             guard let fireDate, fireDate > now else { continue }
 
             let priceText = converter.format(amount: sub.amount, currency: sub.currency)
-            let timingText = daysBefore == 0 ? "今天" : "\(daysBefore) 天后"
-            let title = "订阅到期提醒：\(sub.name)"
-            let body = "\(sub.name) 将于\(timingText)扣费/刷新（\(priceText) / \(sub.cycle.displayName)）。"
+            let l10n = L10n(appLanguage: settings.language)
+            let title = l10n.reminderNotificationTitle(sub.name)
+            let body = l10n.reminderNotificationBody(
+                name: sub.name,
+                daysBefore: daysBefore,
+                price: priceText,
+                cycle: sub.cycle
+            )
 
             reminders.append(
                 ScheduledReminder(

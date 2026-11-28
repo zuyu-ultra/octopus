@@ -7,6 +7,7 @@ struct SubscriptionEditorView: View {
     let defaultDate: Date?
 
     @Environment(\.colorScheme) private var colorScheme
+    private var l10n: L10n { store.l10n }
 
     @State private var name: String = ""
     @State private var amountText: String = ""
@@ -18,7 +19,7 @@ struct SubscriptionEditorView: View {
     @State private var tintHex: String = "#F9632B"
     @State private var domainInput: String = ""
     @State private var isFetchingFavicon: Bool = false
-    @State private var reminderSelection: Int = -99 // -99 = follow global, -1 = muted, >=0 = custom days
+    @State private var reminderSelection: Int = -99
     @State private var notes: String = ""
     @State private var errorMessage: String?
 
@@ -35,60 +36,61 @@ struct SubscriptionEditorView: View {
         VStack(spacing: 0) {
             // Header
             HStack {
-                Button("取消") {
+                Button(l10n.cancel) {
                     store.activePanel = .calendar
                 }
                 .buttonStyle(.plain)
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
 
                 Spacer()
 
-                Text(existing == nil ? "新增订阅" : "编辑订阅")
-                    .font(.system(size: 14, weight: .semibold))
+                Text(existing == nil ? l10n.addSubscription : l10n.editSubscription)
+                    .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
 
                 Spacer()
 
-                Button("保存") {
+                Button(l10n.save) {
                     saveForm()
                 }
                 .buttonStyle(.plain)
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)
-                .padding(.vertical, 5)
+                .padding(.vertical, 4.5)
                 .background(Capsule().fill(OctopusTheme.accentOrange))
             }
             .padding(.horizontal, 12)
             .padding(.top, 11)
-            .padding(.bottom, 8)
+            .padding(.bottom, 9)
 
+            // Scrollable form filling the uniform card height
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 11) {
                     if existing == nil {
                         quickTemplateStrip
                     }
 
                     // Basic info + live icon preview
-                    HStack(spacing: 9) {
-                        ServiceIconView(icon: currentIconSpec, name: name.isEmpty ? "S" : name, size: 30)
+                    HStack(spacing: 10) {
+                        ServiceIconView(icon: currentIconSpec, name: name.isEmpty ? "S" : name, size: 32)
                             .padding(6)
                             .background(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .fill(OctopusTheme.dayCellBackground(colorScheme))
                             )
 
-                        VStack(alignment: .leading, spacing: 5) {
-                            TextField("会员名称（如 Claude Pro / B站）", text: $name)
+                        VStack(alignment: .leading, spacing: 6) {
+                            TextField(l10n.namePlaceholder, text: $name)
                                 .textFieldStyle(.roundedBorder)
                                 .font(.system(size: 12))
 
                             HStack(spacing: 5) {
-                                TextField("金额", text: $amountText)
+                                TextField(l10n.amountPlaceholder, text: $amountText)
                                     .textFieldStyle(.roundedBorder)
                                     .font(.system(size: 12))
-                                    .frame(width: 72)
+                                    .frame(width: 78)
 
                                 Picker("", selection: $currency) {
                                     ForEach(CurrencyCode.allCases) { code in
@@ -100,7 +102,7 @@ struct SubscriptionEditorView: View {
 
                                 Picker("", selection: $cycle) {
                                     ForEach(BillingCycle.allCases) { item in
-                                        Text(item.displayName).tag(item)
+                                        Text(l10n.cycleName(item)).tag(item)
                                     }
                                 }
                                 .pickerStyle(.segmented)
@@ -112,7 +114,7 @@ struct SubscriptionEditorView: View {
                     // Billing date & reminder
                     HStack(spacing: 8) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("首次 / 续费日期")
+                            Text(l10n.billingDateLabel)
                                 .font(.system(size: 10.5, weight: .medium))
                                 .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                             DatePicker("", selection: $startDate, displayedComponents: .date)
@@ -123,37 +125,36 @@ struct SubscriptionEditorView: View {
                         Spacer()
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("到期提醒")
+                            Text(l10n.reminderLabel)
                                 .font(.system(size: 10.5, weight: .medium))
                                 .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                             Picker("", selection: $reminderSelection) {
-                                Text("跟随全局（提前 \(store.settings.defaultReminderDaysBefore) 天）").tag(-99)
-                                Text("当天提醒").tag(0)
-                                Text("提前 1 天").tag(1)
-                                Text("提前 3 天").tag(3)
-                                Text("提前 7 天").tag(7)
-                                Text("不提醒").tag(-1)
+                                Text(l10n.followGlobalReminder(store.settings.defaultReminderDaysBefore)).tag(-99)
+                                Text(l10n.remindSameDay).tag(0)
+                                Text(l10n.remindDaysBefore(1)).tag(1)
+                                Text(l10n.remindDaysBefore(3)).tag(3)
+                                Text(l10n.remindDaysBefore(7)).tag(7)
+                                Text(l10n.remindOff).tag(-1)
                             }
                             .labelsHidden()
-                            .frame(width: 148)
+                            .frame(width: 156)
                         }
                     }
 
-                    // Icon Picker Section
                     iconPickerSection
 
-                    // Notes
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("备注（可选）")
-                            .font(.system(size: 11, weight: .medium))
+                        Text(l10n.notesLabel)
+                            .font(.system(size: 10.5, weight: .medium))
                             .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-                        TextField("如：家庭组 / 信用卡自动扣费 / 取消链接", text: $notes)
+                        TextField(l10n.notesPlaceholder, text: $notes)
                             .textFieldStyle(.roundedBorder)
+                            .font(.system(size: 12))
                     }
 
                     if let errorMessage {
                         Text(errorMessage)
-                            .font(.system(size: 11.5, weight: .medium))
+                            .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(.red)
                     }
 
@@ -164,18 +165,18 @@ struct SubscriptionEditorView: View {
                                 store.deleteSubscription(id: existing.id)
                                 store.activePanel = .calendar
                             } label: {
-                                Label("删除此订阅", systemImage: "trash")
-                                    .font(.system(size: 12))
+                                Label(l10n.deleteThisSubscription, systemImage: "trash")
+                                    .font(.system(size: 11.5))
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(.red)
                         }
-                        .padding(.top, 4)
+                        .padding(.top, 2)
                     }
                 }
-                .padding(11)
+                .padding(12)
             }
-            .frame(maxHeight: 370)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(OctopusTheme.innerCardBackground(colorScheme))
@@ -185,19 +186,19 @@ struct SubscriptionEditorView: View {
                     .strokeBorder(OctopusTheme.innerCardBorder(colorScheme), lineWidth: 0.9)
             )
             .padding(.horizontal, 8)
-            .padding(.bottom, 9)
+            .padding(.bottom, 10)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(OctopusTheme.outerBackground(colorScheme))
-        .frame(width: 364)
         .onAppear { populateInitialValues() }
     }
 
     // MARK: - Quick Template Strip
 
     private var quickTemplateStrip: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("常见会员一键填充")
-                .font(.system(size: 11, weight: .medium))
+        VStack(alignment: .leading, spacing: 5) {
+            Text(l10n.quickTemplates)
+                .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -206,18 +207,15 @@ struct SubscriptionEditorView: View {
                         Button {
                             applyTemplate(tpl)
                         } label: {
-                            HStack(spacing: 5) {
-                                ServiceIconView(icon: tpl.icon, name: tpl.name, size: 15)
+                            HStack(spacing: 4.5) {
+                                ServiceIconView(icon: tpl.icon, name: tpl.name, size: 14)
                                 Text(tpl.name)
-                                    .font(.system(size: 11, weight: .medium))
+                                    .font(.system(size: 10.5, weight: .medium))
                                     .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                             }
                             .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(
-                                Capsule()
-                                    .fill(OctopusTheme.dayCellBackground(colorScheme))
-                            )
+                            .padding(.vertical, 4.5)
+                            .background(Capsule().fill(OctopusTheme.dayCellBackground(colorScheme)))
                         }
                         .buttonStyle(.plain)
                     }
@@ -229,21 +227,21 @@ struct SubscriptionEditorView: View {
     // MARK: - Icon Picker Section
 
     private var iconPickerSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack {
-                Text("图标样式")
-                    .font(.system(size: 11, weight: .medium))
+                Text(l10n.iconStyleLabel)
+                    .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                 Spacer()
                 Picker("", selection: $iconKind) {
-                    Text("品牌").tag(IconKind.brand)
-                    Text("域名").tag(IconKind.favicon)
-                    Text("Emoji").tag(IconKind.emoji)
-                    Text("图标").tag(IconKind.sfSymbol)
+                    Text(l10n.iconTabBrand).tag(IconKind.brand)
+                    Text(l10n.iconTabDomain).tag(IconKind.favicon)
+                    Text(l10n.iconTabEmoji).tag(IconKind.emoji)
+                    Text(l10n.iconTabSymbol).tag(IconKind.sfSymbol)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 224)
+                .frame(width: 244)
             }
 
             switch iconKind {
@@ -256,8 +254,8 @@ struct SubscriptionEditorView: View {
                                 iconValue = tpl.id
                                 tintHex = tpl.icon.tintHex
                             } label: {
-                                ServiceIconView(icon: tpl.icon, name: tpl.name, size: 22)
-                                    .frame(width: 34, height: 34)
+                                ServiceIconView(icon: tpl.icon, name: tpl.name, size: 20)
+                                    .frame(width: 32, height: 32)
                                     .background(
                                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                                             .fill(OctopusTheme.dayCellBackground(colorScheme))
@@ -275,9 +273,10 @@ struct SubscriptionEditorView: View {
 
             case .favicon:
                 HStack(spacing: 8) {
-                    TextField("输入网站域名，例如 bilibili.com / linear.app", text: $domainInput)
+                    TextField(l10n.domainPlaceholder, text: $domainInput)
                         .textFieldStyle(.roundedBorder)
-                    Button(isFetchingFavicon ? "拉取中..." : "拉取图标") {
+                        .font(.system(size: 12))
+                    Button(isFetchingFavicon ? l10n.fetchingIcon : l10n.fetchIcon) {
                         let normalized = BrandCatalog.normalizeDomain(domainInput)
                         iconValue = normalized
                         guard !normalized.isEmpty else { return }
@@ -293,9 +292,9 @@ struct SubscriptionEditorView: View {
 
             case .emoji:
                 HStack(spacing: 6) {
-                    TextField("Emoji", text: $iconValue)
+                    TextField("📦", text: $iconValue)
                         .textFieldStyle(.roundedBorder)
-                        .frame(width: 56)
+                        .frame(width: 50)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 4) {
                             ForEach(BrandCatalog.commonEmojis, id: \.self) { em in
@@ -303,7 +302,7 @@ struct SubscriptionEditorView: View {
                                     iconValue = em
                                 } label: {
                                     Text(em)
-                                        .font(.system(size: 16))
+                                        .font(.system(size: 15))
                                         .frame(width: 28, height: 28)
                                         .background(
                                             RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -325,9 +324,9 @@ struct SubscriptionEditorView: View {
                                     iconValue = sym
                                 } label: {
                                     Image(systemName: sym)
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 12.5, weight: .semibold))
                                         .foregroundStyle(Color(hex: tintHex))
-                                        .frame(width: 30, height: 30)
+                                        .frame(width: 28, height: 28)
                                         .background(
                                             RoundedRectangle(cornerRadius: 7, style: .continuous)
                                                 .fill(OctopusTheme.dayCellBackground(colorScheme))
@@ -355,7 +354,7 @@ struct SubscriptionEditorView: View {
                 } label: {
                     Circle()
                         .fill(Color(hex: hex))
-                        .frame(width: 16, height: 16)
+                        .frame(width: 15, height: 15)
                         .overlay(
                             Circle()
                                 .strokeBorder(Color.white, lineWidth: tintHex == hex ? 2 : 0)
@@ -403,11 +402,11 @@ struct SubscriptionEditorView: View {
     private func saveForm() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            errorMessage = "请输入会员名称"
+            errorMessage = l10n.errorEmptyName
             return
         }
         guard let amount = Double(amountText.replacingOccurrences(of: ",", with: "")), amount >= 0 else {
-            errorMessage = "请输入有效的金额数字"
+            errorMessage = l10n.errorInvalidAmount
             return
         }
 

@@ -357,4 +357,39 @@ final class OctopusCoreTests: XCTestCase {
         XCTAssertTrue(snapB.subscriptions.contains(where: { $0.name == "FromMacA" }))
         XCTAssertTrue(snapB.subscriptions.contains(where: { $0.name == "FromMacB" }))
     }
+
+    func testTrilingualLocalizationAndBackwardsCompatibleSettings() throws {
+        XCTAssertEqual(AppLanguage.system.resolved(preferredLanguages: ["ja-JP"]), .ja)
+        XCTAssertEqual(AppLanguage.system.resolved(preferredLanguages: ["zh-Hans-CN"]), .zhHans)
+        XCTAssertEqual(AppLanguage.system.resolved(preferredLanguages: ["en-US"]), .en)
+
+        let en = L10n(language: .en)
+        let zh = L10n(language: .zhHans)
+        let ja = L10n(language: .ja)
+
+        XCTAssertEqual(en.today, "Today")
+        XCTAssertEqual(zh.today, "今天")
+        XCTAssertEqual(ja.today, "今日")
+        XCTAssertEqual(en.weekdays.count, 7)
+        XCTAssertEqual(zh.weekdays.count, 7)
+        XCTAssertEqual(ja.weekdays.count, 7)
+
+        // Legacy settings JSON without `language` field decodes cleanly with `.system`
+        let legacyJSON = """
+        {
+          "baseCurrency": "USD",
+          "exchangeRatesPerUSD": {"USD": 1.0, "CNY": 7.25},
+          "appearance": "dark",
+          "notificationsEnabled": true,
+          "defaultReminderDaysBefore": 1,
+          "reminderHour": 9,
+          "reminderMinute": 0,
+          "iCloudSyncEnabled": false,
+          "updatedAt": "2026-11-28T00:00:00Z"
+        }
+        """.data(using: .utf8)!
+        let decoded = try LocalPersistence.makeDecoder().decode(AppSettings.self, from: legacyJSON)
+        XCTAssertEqual(decoded.language, .system)
+        XCTAssertEqual(decoded.baseCurrency, .usd)
+    }
 }
