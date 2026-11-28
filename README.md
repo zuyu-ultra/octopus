@@ -1,28 +1,62 @@
-<img src="assets/icon.svg" width="64" height="64" alt="Octopus">
+<p align="center">
+  <img src="assets/icon.svg" width="84" height="84" alt="Octopus">
+</p>
 
-# Octopus — macOS 订阅日历菜单栏工具
+<h1 align="center">Octopus</h1>
 
-轻量、原生的 SwiftUI macOS 菜单栏订阅管理工具。点击菜单栏图标即可呼出月历浮层，一眼看清每月/每年的会员扣费与刷新日期。
+<p align="center">
+  A lightweight, native SwiftUI macOS menu bar subscription calendar.
+</p>
 
-## 核心功能
-- **菜单栏月历浮层**：周一至周日排列，今日暖橙高亮，非本月斜纹弱化，按月（紫点）/ 按年（黄点）周期标记与单日多订阅徽标。
-- **完整订阅管理**：点击任意日期查看/管理当日到期会员；内置 29+ 国内外常见会员模板、域名自动拉取 Favicon、Emoji 与 SF Symbols 图标。
-- **多币种与自定义汇率**：支持 CNY / USD / HKD / EUR / JPY / GBP / TWD / SGD，实时折算主币种月均与年度支出。
-- **搜索、洞察与备份**：按关键词/周期/币种筛选、未来 30 天即将到期倒计时、标准 JSON 导出与合并/覆盖导入。
-- **系统级集成**：原生 `UserNotifications` 到期提醒（支持提前天数与提醒时刻）、`SMAppService` 开机自启动、跟随系统浅色/深色外观。
-- **iCloud 跨设备同步**：基于 `NSFileCoordinator` 的 iCloud Drive 协调同步与时间戳/删除墓碑无冲突合并。
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://octopus.zhuyu.wang">Website</a> · <a href="https://github.com/zuyu-ultra/octopus/releases/latest">Download</a>
+</p>
 
-## 构建与运行
+---
+
+## Overview
+
+Octopus lives quietly in your macOS menu bar so every recurring subscription—renewal dates, billing cycles, and normalized monthly spend—is one click away, with no Dock icon, no account wall, and no Electron overhead.
+
+## Features
+
+- **Menu bar calendar popover**: Monday-first monthly grid, warm highlight for today, subtle hatch pattern for adjacent months, color dots for monthly vs. yearly cycles, and clean multi-subscription stacking.
+- **Full subscription management**: Click any date to inspect, edit, or add renewals due that day; includes 29+ built-in global and Chinese service templates, automatic website favicon fetching with local disk cache, Emoji, and SF Symbols.
+- **Multi-currency totals**: Track subscriptions across `USD`, `CNY`, `HKD`, `EUR`, `JPY`, `GBP`, `TWD`, and `SGD` with customizable exchange rates and live monthly/annual conversion.
+- **Search, insights & JSON backup**: Filter by name, cycle, or currency; view upcoming 30-day renewal countdowns; export and import standard JSON snapshots (merge or replace).
+- **Native macOS integration**: Local renewal notifications via `UserNotifications` (0/1/3/7 days ahead + per-item overrides + test notification), Launch at Login via `SMAppService`, and Light / Dark / System appearance support.
+- **Conflict-free iCloud Drive sync**: Coordinated reads and writes via `NSFileCoordinator` with record-level `updatedAt` timestamps and deletion tombstones, gracefully falling back to local storage offline.
+
+## Install
+
+### Option 1: Download Prebuilt App
+
+Download `Octopus-1.0.0-macOS.zip` from [GitHub Releases](https://github.com/zuyu-ultra/octopus/releases/latest) or [octopus.zhuyu.wang](https://octopus.zhuyu.wang), unzip it, and drag `Octopus.app` into `/Applications`.
+
+> Requires **macOS 14 Sonoma** or later (Apple Silicon).
+
+### Option 2: Build from Source
 
 ```bash
-# 运行全部单元测试
+git clone https://github.com/zuyu-ultra/octopus.git
+cd octopus
+
+# Run unit tests (OctopusCore)
 swift test
 
-# 构建并签名 Release 版 macOS 菜单栏应用
+# Build & sign Release .app bundle
 ./scripts/build-app.sh release
 
-# 启动应用（将在顶部菜单栏出现日历图标）
+# Launch Octopus in your menu bar
 open build/Octopus.app
 ```
 
-如需长期常驻，可将 `build/Octopus.app` 拖入 `/Applications` 目录，并在应用设置中开启「登录 macOS 时自动启动 Octopus」。
+## Data Storage
+
+- **Local data**: `~/Library/Application Support/Octopus/data.json`
+- **iCloud Drive sync (optional)**: `~/Library/Mobile Documents/com~apple~CloudDocs/Octopus/data.json` (or app ubiquity container when provisioned)
+- **Favicon cache**: `~/Library/Caches/Octopus/favicons/`
+
+## License
+
+[MIT](LICENSE)
