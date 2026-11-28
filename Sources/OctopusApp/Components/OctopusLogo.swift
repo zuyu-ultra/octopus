@@ -3,7 +3,8 @@ import SwiftUI
 
 enum OctopusLogoRenderer {
     /// Renders a crisp minimalist octopus template NSImage for the macOS menu bar.
-    /// `isTemplate = true` ensures macOS automatically tints it black/white for light/dark menu bars.
+    /// Uses a bulbous mantle with a neck pinch and 6 sprawling, upward-curling tentacles
+    /// so it reads unmistakably as an octopus at 18pt in both light and dark menu bars.
     @MainActor
     static func menuBarImage(pointSize: CGFloat = 18) -> NSImage {
         let size = NSSize(width: pointSize, height: pointSize)
@@ -11,65 +12,62 @@ enum OctopusLogoRenderer {
             let w = rect.width
             let h = rect.height
 
+            // Convert top-down 0...100 coordinates into AppKit bottom-up coordinates
+            func pt(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
+                NSPoint(x: w * (x / 100.0), y: h * (1.0 - y / 100.0))
+            }
+
             NSColor.black.setFill()
             NSColor.black.setStroke()
 
-            // Octopus dome head (upper center)
-            let headRect = NSRect(x: w * 0.21, y: h * 0.37, width: w * 0.58, height: h * 0.52)
-            let headPath = NSBezierPath(roundedRect: headRect, xRadius: w * 0.29, yRadius: h * 0.26)
-            headPath.fill()
+            // Bulbous octopus head (mantle) with subtle neck pinch
+            let head = NSBezierPath()
+            head.move(to: pt(50, 11))
+            head.curve(to: pt(83, 41), controlPoint1: pt(74, 11), controlPoint2: pt(84, 25))
+            head.curve(to: pt(68, 65), controlPoint1: pt(82, 53), controlPoint2: pt(74, 62))
+            head.line(to: pt(32, 65))
+            head.curve(to: pt(17, 41), controlPoint1: pt(26, 62), controlPoint2: pt(18, 53))
+            head.curve(to: pt(50, 11), controlPoint1: pt(16, 25), controlPoint2: pt(26, 11))
+            head.close()
+            head.fill()
 
-            // Cut out two cute eyes using destinationOut compositing
+            // Cut out two expressive wide-set oval eyes
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current?.compositingOperation = .destinationOut
-            let eyeSize = w * 0.115
-            let leftEye = NSBezierPath(ovalIn: NSRect(x: w * 0.35, y: h * 0.55, width: eyeSize, height: eyeSize))
-            let rightEye = NSBezierPath(ovalIn: NSRect(x: w * 0.535, y: h * 0.55, width: eyeSize, height: eyeSize))
-            leftEye.fill()
-            rightEye.fill()
+            func eyeRect(cx: CGFloat, cy: CGFloat, rx: CGFloat, ry: CGFloat) -> NSRect {
+                let p = pt(cx, cy)
+                let rw = w * (rx / 100.0)
+                let rh = h * (ry / 100.0)
+                return NSRect(x: p.x - rw, y: p.y - rh, width: rw * 2, height: rh * 2)
+            }
+            NSBezierPath(ovalIn: eyeRect(cx: 38.5, cy: 44, rx: 5.2, ry: 6.2)).fill()
+            NSBezierPath(ovalIn: eyeRect(cx: 61.5, cy: 44, rx: 5.2, ry: 6.2)).fill()
             NSGraphicsContext.restoreGraphicsState()
 
-            // 5 cute curled tentacles extending from bottom of head
-            let tentacleWidth = w * 0.105
-            func drawTentacle(start: NSPoint, control: NSPoint, end: NSPoint) {
+            // 6 sprawling, upward-curling tentacles
+            let strokeWidth = w * 0.085
+            func drawTentacle(_ s: (CGFloat, CGFloat), _ c1: (CGFloat, CGFloat), _ c2: (CGFloat, CGFloat), _ e: (CGFloat, CGFloat)) {
                 let p = NSBezierPath()
-                p.lineWidth = tentacleWidth
+                p.lineWidth = strokeWidth
                 p.lineCapStyle = .round
-                p.move(to: start)
-                p.curve(to: end, controlPoint1: control, controlPoint2: NSPoint(x: end.x, y: control.y))
+                p.lineJoinStyle = .round
+                p.move(to: pt(s.0, s.1))
+                p.curve(to: pt(e.0, e.1), controlPoint1: pt(c1.0, c1.1), controlPoint2: pt(c2.0, c2.1))
                 p.stroke()
             }
 
-            // Far-left tentacle (curls outward left)
-            drawTentacle(
-                start: NSPoint(x: w * 0.27, y: h * 0.45),
-                control: NSPoint(x: w * 0.18, y: h * 0.28),
-                end: NSPoint(x: w * 0.12, y: h * 0.19)
-            )
-            // Mid-left tentacle
-            drawTentacle(
-                start: NSPoint(x: w * 0.38, y: h * 0.42),
-                control: NSPoint(x: w * 0.34, y: h * 0.22),
-                end: NSPoint(x: w * 0.29, y: h * 0.13)
-            )
-            // Center tentacle
-            drawTentacle(
-                start: NSPoint(x: w * 0.50, y: h * 0.41),
-                control: NSPoint(x: w * 0.50, y: h * 0.24),
-                end: NSPoint(x: w * 0.50, y: h * 0.12)
-            )
-            // Mid-right tentacle
-            drawTentacle(
-                start: NSPoint(x: w * 0.62, y: h * 0.42),
-                control: NSPoint(x: w * 0.66, y: h * 0.22),
-                end: NSPoint(x: w * 0.71, y: h * 0.13)
-            )
-            // Far-right tentacle (curls outward right)
-            drawTentacle(
-                start: NSPoint(x: w * 0.73, y: h * 0.45),
-                control: NSPoint(x: w * 0.82, y: h * 0.28),
-                end: NSPoint(x: w * 0.88, y: h * 0.19)
-            )
+            // Upper-left outer tentacle curling UP
+            drawTentacle((30, 60), (18, 65), (8, 69), (7, 56))
+            // Lower-left outer tentacle curling UP-LEFT
+            drawTentacle((36, 63), (30, 81), (15, 90), (13, 79))
+            // Inner-left tentacle
+            drawTentacle((44, 64), (44, 82), (37, 93), (31, 90))
+            // Inner-right tentacle
+            drawTentacle((56, 64), (56, 82), (63, 93), (69, 90))
+            // Lower-right outer tentacle curling UP-RIGHT
+            drawTentacle((64, 63), (70, 81), (85, 90), (87, 79))
+            // Upper-right outer tentacle curling UP
+            drawTentacle((70, 60), (82, 65), (92, 69), (93, 56))
 
             return true
         }

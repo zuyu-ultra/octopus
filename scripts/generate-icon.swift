@@ -28,88 +28,90 @@ func renderOctopusAppIcon(pixelSize: Int) -> Data? {
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 
-    // macOS icon safe inset (~10% padding)
+    // macOS icon safe inset (~9% padding)
     let pad = s * 0.09
     let cardRect = NSRect(x: pad, y: pad, width: s - pad * 2, height: s - pad * 2)
     let cornerRadius = cardRect.width * 0.225
     let cardPath = NSBezierPath(roundedRect: cardRect, xRadius: cornerRadius, yRadius: cornerRadius)
 
-    // Coral-orange warm gradient matching the app's accent
+    // Warm coral-orange gradient matching the app's signature accent
     let gradient = NSGradient(
-        starting: NSColor(srgbRed: 0.99, green: 0.47, blue: 0.24, alpha: 1.0),
-        ending: NSColor(srgbRed: 0.93, green: 0.32, blue: 0.14, alpha: 1.0)
+        starting: NSColor(srgbRed: 1.00, green: 0.48, blue: 0.24, alpha: 1.0),
+        ending: NSColor(srgbRed: 0.91, green: 0.29, blue: 0.11, alpha: 1.0)
     )
     gradient?.draw(in: cardPath, angle: -90)
 
-    // Subtle top gloss highlight
+    // Subtle top gloss sheen
     let highlight = NSGradient(
-        starting: NSColor.white.withAlphaComponent(0.18),
+        starting: NSColor.white.withAlphaComponent(0.16),
         ending: NSColor.white.withAlphaComponent(0.0)
     )
     highlight?.draw(in: cardPath, angle: -90)
 
-    // Crisp white Octopus emblem centered inside card
-    let w = cardRect.width
-    let h = cardRect.height
-    let ox = cardRect.minX
-    let oy = cardRect.minY
+    // Map top-down 0...128 SVG space into cardRect with comfortable inner margin
+    let inset = cardRect.width * 0.04
+    let inner = cardRect.insetBy(dx: inset, dy: inset)
+    func pt(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
+        NSPoint(
+            x: inner.minX + inner.width * (x / 128.0),
+            y: inner.minY + inner.height * (1.0 - y / 128.0)
+        )
+    }
 
     NSColor.white.setFill()
     NSColor.white.setStroke()
 
-    // Dome head
-    let headRect = NSRect(x: ox + w * 0.23, y: oy + h * 0.41, width: w * 0.54, height: h * 0.44)
-    let headPath = NSBezierPath(roundedRect: headRect, xRadius: w * 0.27, yRadius: h * 0.22)
-    headPath.fill()
+    // Bulbous octopus head (mantle) with subtle neck pinch
+    let head = NSBezierPath()
+    head.move(to: pt(64, 23))
+    head.curve(to: pt(94, 51), controlPoint1: pt(86, 23), controlPoint2: pt(95, 36))
+    head.curve(to: pt(80, 73), controlPoint1: pt(93, 62), controlPoint2: pt(86, 70))
+    head.line(to: pt(48, 73))
+    head.curve(to: pt(34, 51), controlPoint1: pt(42, 70), controlPoint2: pt(35, 62))
+    head.curve(to: pt(64, 23), controlPoint1: pt(33, 36), controlPoint2: pt(42, 23))
+    head.close()
+    head.fill()
 
-    // Cute eyes (coral-orange matching background)
-    NSColor(srgbRed: 0.95, green: 0.36, blue: 0.16, alpha: 1.0).setFill()
-    let eyeSize = w * 0.095
-    NSBezierPath(ovalIn: NSRect(x: ox + w * 0.365, y: oy + h * 0.555, width: eyeSize, height: eyeSize)).fill()
-    NSBezierPath(ovalIn: NSRect(x: ox + w * 0.54, y: oy + h * 0.555, width: eyeSize, height: eyeSize)).fill()
-
-    // 5 curled white tentacles
-    NSColor.white.setStroke()
-    let tentacleWidth = w * 0.088
-    func drawTentacle(start: NSPoint, c1: NSPoint, c2: NSPoint, end: NSPoint) {
+    // 6 sprawling, upward-curling tentacles
+    let strokeWidth = inner.width * (8.2 / 128.0)
+    func drawCurledTentacle(
+        _ s0: (CGFloat, CGFloat),
+        _ c1: (CGFloat, CGFloat), _ c2: (CGFloat, CGFloat), _ m: (CGFloat, CGFloat),
+        _ c3: (CGFloat, CGFloat), _ c4: (CGFloat, CGFloat), _ e: (CGFloat, CGFloat)
+    ) {
         let p = NSBezierPath()
-        p.lineWidth = tentacleWidth
+        p.lineWidth = strokeWidth
         p.lineCapStyle = .round
-        p.move(to: start)
-        p.curve(to: end, controlPoint1: c1, controlPoint2: c2)
+        p.lineJoinStyle = .round
+        p.move(to: pt(s0.0, s0.1))
+        p.curve(to: pt(m.0, m.1), controlPoint1: pt(c1.0, c1.1), controlPoint2: pt(c2.0, c2.1))
+        p.curve(to: pt(e.0, e.1), controlPoint1: pt(c3.0, c3.1), controlPoint2: pt(c4.0, c4.1))
         p.stroke()
     }
 
-    drawTentacle(
-        start: NSPoint(x: ox + w * 0.29, y: oy + h * 0.47),
-        c1: NSPoint(x: ox + w * 0.21, y: oy + h * 0.33),
-        c2: NSPoint(x: ox + w * 0.16, y: oy + h * 0.30),
-        end: NSPoint(x: ox + w * 0.16, y: oy + h * 0.22)
-    )
-    drawTentacle(
-        start: NSPoint(x: ox + w * 0.39, y: oy + h * 0.44),
-        c1: NSPoint(x: ox + w * 0.36, y: oy + h * 0.28),
-        c2: NSPoint(x: ox + w * 0.33, y: oy + h * 0.22),
-        end: NSPoint(x: ox + w * 0.30, y: oy + h * 0.17)
-    )
-    drawTentacle(
-        start: NSPoint(x: ox + w * 0.50, y: oy + h * 0.43),
-        c1: NSPoint(x: ox + w * 0.50, y: oy + h * 0.29),
-        c2: NSPoint(x: ox + w * 0.50, y: oy + h * 0.21),
-        end: NSPoint(x: ox + w * 0.50, y: oy + h * 0.15)
-    )
-    drawTentacle(
-        start: NSPoint(x: ox + w * 0.61, y: oy + h * 0.44),
-        c1: NSPoint(x: ox + w * 0.64, y: oy + h * 0.28),
-        c2: NSPoint(x: ox + w * 0.67, y: oy + h * 0.22),
-        end: NSPoint(x: ox + w * 0.70, y: oy + h * 0.17)
-    )
-    drawTentacle(
-        start: NSPoint(x: ox + w * 0.71, y: oy + h * 0.47),
-        c1: NSPoint(x: ox + w * 0.79, y: oy + h * 0.33),
-        c2: NSPoint(x: ox + w * 0.84, y: oy + h * 0.30),
-        end: NSPoint(x: ox + w * 0.84, y: oy + h * 0.22)
-    )
+    // Upper-left outer tentacle curling UP
+    drawCurledTentacle((46, 69), (35, 73), (22, 77), (20, 65), (19, 60), (23, 57), (26, 59))
+    // Lower-left outer tentacle curling UP-LEFT
+    drawCurledTentacle((51, 71), (46, 88), (30, 97), (27, 86), (26, 82), (29, 80), (32, 81))
+    // Inner-left tentacle
+    drawCurledTentacle((58, 72), (58, 89), (51, 103), (44, 100), (41, 99), (41, 95), (43, 94))
+    // Inner-right tentacle
+    drawCurledTentacle((70, 72), (70, 89), (77, 103), (84, 100), (87, 99), (87, 95), (85, 94))
+    // Lower-right outer tentacle
+    drawCurledTentacle((77, 71), (82, 88), (98, 97), (101, 86), (102, 82), (99, 80), (96, 81))
+    // Upper-right outer tentacle curling UP
+    drawCurledTentacle((82, 69), (93, 73), (106, 77), (108, 65), (109, 60), (105, 57), (102, 59))
+
+    // Expressive wide-set oval eyes in matching coral-orange
+    NSColor(srgbRed: 0.93, green: 0.33, blue: 0.14, alpha: 1.0).setFill()
+    func eyeRect(cx: CGFloat, cy: CGFloat, rx: CGFloat, ry: CGFloat) -> NSRect {
+        let p = pt(cx, cy)
+        let rw = inner.width * (rx / 128.0)
+        let rh = inner.height * (ry / 128.0)
+        return NSRect(x: p.x - rw, y: p.y - rh, width: rw * 2, height: rh * 2)
+    }
+    NSBezierPath(ovalIn: eyeRect(cx: 52.5, cy: 54.5, rx: 4.6, ry: 5.6)).fill()
+    NSBezierPath(ovalIn: eyeRect(cx: 75.5, cy: 54.5, rx: 4.6, ry: 5.6)).fill()
 
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])
