@@ -92,8 +92,10 @@ public struct L10n: Sendable {
     }
 
     public var monthlyLegend: String { t(en: "MONTHLY", zh: "按月", ja: "月額") }
+    public var quarterlyLegend: String { t(en: "QUARTERLY", zh: "按季", ja: "四半期") }
     public var yearlyLegend: String { t(en: "YEARLY", zh: "按年", ja: "年額") }
-    public var subscriptionsLabel: String { t(en: "SUBSCRIPTIONS", zh: "项订阅", ja: "件") }
+    public var oneTimeLegend: String { t(en: "ONCE", zh: "一次", ja: "単発") }
+    public var subscriptionsLabel: String { t(en: "SUBS", zh: "项订阅", ja: "件") }
     public var newLabel: String { t(en: "NEW", zh: "新增", ja: "新規") }
     public var monthlyTotalLabel: String { t(en: "MONTHLY TOTAL:", zh: "月均总计:", ja: "月間合計:") }
 
@@ -157,7 +159,9 @@ public struct L10n: Sendable {
     public func cycleName(_ cycle: BillingCycle) -> String {
         switch cycle {
         case .monthly: return t(en: "Monthly", zh: "按月", ja: "月額")
+        case .quarterly: return t(en: "Quarterly", zh: "按季", ja: "四半期")
         case .yearly: return t(en: "Yearly", zh: "按年", ja: "年額")
+        case .oneTime: return t(en: "One-time", zh: "一次性", ja: "単発")
         }
     }
 
@@ -268,7 +272,10 @@ public struct L10n: Sendable {
 
     // MARK: - Settings
 
-    public var settingsTitle: String { t(en: "Preferences", zh: "偏好设置与备份", ja: "環境設定") }
+    public var settingsTitle: String { t(en: "Settings", zh: "设置", ja: "設定") }
+    public var settingsTabGeneral: String { t(en: "General", zh: "通用", ja: "一般") }
+    public var settingsTabCurrency: String { t(en: "Currency", zh: "币种与汇率", ja: "通貨・為替") }
+    public var settingsTabSync: String { t(en: "Sync & Data", zh: "同步与备份", ja: "同期・データ") }
     public var sectionDisplay: String { t(en: "Display & Currency", zh: "显示与币种", ja: "表示と言語・通貨") }
     public var languageLabel: String { t(en: "Language", zh: "界面语言", ja: "言語") }
     public var appearanceLabel: String { t(en: "Appearance", zh: "外观模式", ja: "外観") }

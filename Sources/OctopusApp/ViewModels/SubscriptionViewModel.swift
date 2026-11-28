@@ -46,7 +46,8 @@ final class SubscriptionViewModel {
             self.subscriptions = snapshot.subscriptions
             self.settings = snapshot.settings
         } else {
-            self.subscriptions = SampleData.makeDemoSubscriptions()
+            // Fresh install starts clean with no pre-populated demo subscriptions.
+            self.subscriptions = []
             self.settings = AppSettings()
             save(triggerSync: false)
         }

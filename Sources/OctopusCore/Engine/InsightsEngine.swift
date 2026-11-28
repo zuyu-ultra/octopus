@@ -79,8 +79,12 @@ public struct InsightsEngine: Sendable {
             switch sub.cycle {
             case .monthly:
                 monthlyCycleSpend += converted
+            case .quarterly:
+                yearlyCycleMonthlyEq += converted / 3.0
             case .yearly:
                 yearlyCycleMonthlyEq += converted / 12.0
+            case .oneTime:
+                break
             }
 
             if let nextDate = calendarEngine.nextBillingDate(for: sub, from: referenceDate, calendar: calendar),

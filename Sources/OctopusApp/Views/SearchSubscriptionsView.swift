@@ -77,10 +77,14 @@ struct SearchSubscriptionsView: View {
                 )
 
                 HStack(spacing: 5) {
-                    filterChip(title: l10n.filterAll, active: selectedCycle == nil) { selectedCycle = nil }
-                    filterChip(title: l10n.cycleName(.monthly), active: selectedCycle == .monthly) { selectedCycle = .monthly }
-                    filterChip(title: l10n.cycleName(.yearly), active: selectedCycle == .yearly) { selectedCycle = .yearly }
-                    Spacer()
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 4) {
+                            filterChip(title: l10n.filterAll, active: selectedCycle == nil) { selectedCycle = nil }
+                            ForEach(BillingCycle.allCases) { item in
+                                filterChip(title: l10n.cycleName(item), active: selectedCycle == item) { selectedCycle = item }
+                            }
+                        }
+                    }
                     Picker("", selection: $selectedCurrency) {
                         Text(l10n.allCurrencies).tag(CurrencyCode?.none)
                         ForEach(CurrencyCode.allCases) { code in
@@ -88,7 +92,7 @@ struct SearchSubscriptionsView: View {
                         }
                     }
                     .labelsHidden()
-                    .frame(width: 82)
+                    .frame(width: 74)
                 }
 
                 if filteredSubscriptions.isEmpty {
@@ -149,7 +153,7 @@ struct SearchSubscriptionsView: View {
                         .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                         .lineLimit(1)
                     Circle()
-                        .fill(sub.cycle == .monthly ? OctopusTheme.monthlyDot : OctopusTheme.yearlyDot)
+                        .fill(OctopusTheme.cycleColor(sub.cycle))
                         .frame(width: 4.5, height: 4.5)
                 }
                 if let days {

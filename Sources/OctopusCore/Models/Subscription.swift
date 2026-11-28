@@ -2,30 +2,43 @@ import Foundation
 
 public enum BillingCycle: String, Codable, CaseIterable, Sendable, Identifiable {
     case monthly
+    case quarterly
     case yearly
+    case oneTime
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
         case .monthly: return "按月"
+        case .quarterly: return "按季"
         case .yearly: return "按年"
+        case .oneTime: return "一次性"
         }
     }
 
     public var englishLabel: String {
         switch self {
         case .monthly: return "MONTHLY"
+        case .quarterly: return "QUARTERLY"
         case .yearly: return "YEARLY"
+        case .oneTime: return "ONE-TIME"
         }
     }
 
-    /// Divisor used to normalize the subscription's price into a monthly equivalent.
-    public var monthlyDivisor: Double {
+    /// Divisor used to normalize recurring subscriptions into a monthly equivalent.
+    /// Returns `nil` for `.oneTime` since it does not recur monthly.
+    public var monthlyDivisor: Double? {
         switch self {
         case .monthly: return 1.0
+        case .quarterly: return 3.0
         case .yearly: return 12.0
+        case .oneTime: return nil
         }
+    }
+
+    public var isRecurring: Bool {
+        self != .oneTime
     }
 }
 
@@ -98,10 +111,7 @@ public enum IconKind: String, Codable, Sendable, Equatable, Hashable {
 
 public struct IconSpec: Codable, Sendable, Equatable, Hashable {
     public var kind: IconKind
-    /// Brand ID for `.brand`, domain string (e.g. "netflix.com") for `.favicon`,
-    /// emoji character for `.emoji`, or SF Symbol name for `.sfSymbol`.
     public var value: String
-    /// Hex color string (e.g. "#E50914") used for badge tint / background accent.
     public var tintHex: String
 
     public init(kind: IconKind, value: String, tintHex: String = "#F97316") {
@@ -133,17 +143,13 @@ public struct Subscription: Codable, Identifiable, Sendable, Equatable, Hashable
     public var amount: Double
     public var currency: CurrencyCode
     public var cycle: BillingCycle
-    /// Anchor billing date. Its day-of-month determines recurring monthly renewal day,
-    /// and its month+day determine recurring yearly renewal date.
     public var startDate: Date
     public var icon: IconSpec
-    /// `nil` = use global default; `0` = same day; `> 0` = days before; `< 0` = muted for this item.
     public var reminderDaysBefore: Int?
     public var notes: String
     public var isActive: Bool
     public var createdAt: Date
     public var updatedAt: Date
-    /// Non-nil indicates a soft-deleted tombstone preserved for iCloud conflict-free merge.
     public var deletedAt: Date?
 
     public init(

@@ -24,12 +24,15 @@ public struct CalendarDayCell: Identifiable, Sendable, Equatable {
         self.subscriptions = subscriptions
     }
 
-    public var hasMonthly: Bool {
-        subscriptions.contains { $0.cycle == .monthly }
-    }
+    public var hasMonthly: Bool { subscriptions.contains { $0.cycle == .monthly } }
+    public var hasQuarterly: Bool { subscriptions.contains { $0.cycle == .quarterly } }
+    public var hasYearly: Bool { subscriptions.contains { $0.cycle == .yearly } }
+    public var hasOneTime: Bool { subscriptions.contains { $0.cycle == .oneTime } }
 
-    public var hasYearly: Bool {
-        subscriptions.contains { $0.cycle == .yearly }
+    public var presentCycles: [BillingCycle] {
+        BillingCycle.allCases.filter { cycle in
+            subscriptions.contains { $0.cycle == cycle }
+        }
     }
 }
 
@@ -40,7 +43,9 @@ public struct MonthSummary: Sendable, Equatable {
     public let dueThisMonthTotal: Double
     public let yearlyTotal: Double
     public let monthlyCount: Int
+    public let quarterlyCount: Int
     public let yearlyCount: Int
+    public let oneTimeCount: Int
 
     public init(
         totalActiveSubscriptions: Int,
@@ -49,7 +54,9 @@ public struct MonthSummary: Sendable, Equatable {
         dueThisMonthTotal: Double,
         yearlyTotal: Double,
         monthlyCount: Int,
-        yearlyCount: Int
+        quarterlyCount: Int = 0,
+        yearlyCount: Int,
+        oneTimeCount: Int = 0
     ) {
         self.totalActiveSubscriptions = totalActiveSubscriptions
         self.newThisMonthCount = newThisMonthCount
@@ -57,7 +64,9 @@ public struct MonthSummary: Sendable, Equatable {
         self.dueThisMonthTotal = dueThisMonthTotal
         self.yearlyTotal = yearlyTotal
         self.monthlyCount = monthlyCount
+        self.quarterlyCount = quarterlyCount
         self.yearlyCount = yearlyCount
+        self.oneTimeCount = oneTimeCount
     }
 }
 
@@ -78,8 +87,6 @@ public struct BillingCalendarEngine: Sendable {
 
     /// Computes the billing day-of-month in `(year, month)` for a subscription,
     /// clamping month-end anchor days (e.g., 31st -> 28th/29th in February, 30th in April).
-    /// Returns `nil` if the subscription does not bill in `(year, month)` (e.g., yearly on another month,
-    /// or inactive/deleted, or before its `startDate` month).
     public func billingDay(
         for subscription: Subscription,
         inYear year: Int,
@@ -95,16 +102,20 @@ public struct BillingCalendarEngine: Sendable {
             return nil
         }
 
-        // Do not display occurrences before the subscription's start year/month.
-        if year < startYear || (year == startYear && month < startMonth) {
+        let monthsDiff = (year - startYear) * 12 + (month - startMonth)
+        if monthsDiff < 0 {
             return nil
         }
 
         switch subscription.cycle {
         case .monthly:
             break
+        case .quarterly:
+            guard monthsDiff % 3 == 0 else { return nil }
         case .yearly:
-            guard month == startMonth else { return nil }
+            guard monthsDiff % 12 == 0 else { return nil }
+        case .oneTime:
+            guard monthsDiff == 0 else { return nil }
         }
 
         var targetComps = DateComponents()
@@ -135,8 +146,6 @@ public struct BillingCalendarEngine: Sendable {
             return []
         }
 
-        // Weekday in Gregorian: Sunday=1, Monday=2, ..., Saturday=7
-        // Convert to Monday-based offset: Monday=0, ..., Sunday=6
         let firstWeekday = calendar.component(.weekday, from: firstOfMonth)
         let leadingDays = (firstWeekday + 5) % 7
         let totalCellsNeeded = leadingDays + daysInMonth
@@ -149,7 +158,6 @@ public struct BillingCalendarEngine: Sendable {
         let activeSubscriptions = subscriptions.filter { $0.isActive && !$0.isDeleted }
         let todayStart = calendar.startOfDay(for: today)
 
-        // Pre-index subscriptions by (year, month, day) for the displayed month.
         var byDay: [Int: [Subscription]] = [:]
         for sub in activeSubscriptions {
             if let day = billingDay(for: sub, inYear: year, month: month, calendar: calendar) {
@@ -201,40 +209,31 @@ public struct BillingCalendarEngine: Sendable {
             return startDay
         }
 
-        let refComps = calendar.dateComponents([.year, .month], from: refDay)
-        guard let refYear = refComps.year, let refMonth = refComps.month else { return nil }
-
-        switch subscription.cycle {
-        case .monthly:
-            // Check current month first, then next month.
-            for monthOffset in 0...1 {
-                guard let candidateMonthDate = calendar.date(
-                    byAdding: .month,
-                    value: monthOffset,
-                    to: calendar.date(from: DateComponents(year: refYear, month: refMonth, day: 1))!
-                ) else { continue }
-                let cComps = calendar.dateComponents([.year, .month], from: candidateMonthDate)
-                if let y = cComps.year, let m = cComps.month,
-                   let d = billingDay(for: subscription, inYear: y, month: m, calendar: calendar),
-                   let candidate = calendar.date(from: DateComponents(year: y, month: m, day: d)),
-                   candidate >= refDay {
-                    return candidate
-                }
-            }
-            return nil
-
-        case .yearly:
-            let startMonth = calendar.component(.month, from: subscription.startDate)
-            for yearOffset in 0...1 {
-                let y = refYear + yearOffset
-                if let d = billingDay(for: subscription, inYear: y, month: startMonth, calendar: calendar),
-                   let candidate = calendar.date(from: DateComponents(year: y, month: startMonth, day: d)),
-                   candidate >= refDay {
-                    return candidate
-                }
-            }
+        if subscription.cycle == .oneTime {
+            // One-time date is in the past; no future occurrence.
             return nil
         }
+
+        let refComps = calendar.dateComponents([.year, .month], from: refDay)
+        guard let refYear = refComps.year, let refMonth = refComps.month,
+              let firstOfRefMonth = calendar.date(from: DateComponents(year: refYear, month: refMonth, day: 1)) else {
+            return nil
+        }
+
+        // Scan forward up to 13 months to find the next valid cycle date >= refDay.
+        for monthOffset in 0...13 {
+            guard let candidateMonthDate = calendar.date(byAdding: .month, value: monthOffset, to: firstOfRefMonth) else {
+                continue
+            }
+            let cComps = calendar.dateComponents([.year, .month], from: candidateMonthDate)
+            if let y = cComps.year, let m = cComps.month,
+               let d = billingDay(for: subscription, inYear: y, month: m, calendar: calendar),
+               let candidate = calendar.date(from: DateComponents(year: y, month: m, day: d)),
+               candidate >= refDay {
+                return candidate
+            }
+        }
+        return nil
     }
 
     /// Returns whole days until the next billing date (`0` = today, `1` = tomorrow, etc.).
@@ -267,7 +266,9 @@ public struct BillingCalendarEngine: Sendable {
         var dueThisMonthTotal = 0.0
         var newThisMonthCount = 0
         var monthlyCount = 0
+        var quarterlyCount = 0
         var yearlyCount = 0
+        var oneTimeCount = 0
 
         for sub in active {
             let converted = converter.convert(
@@ -277,11 +278,15 @@ public struct BillingCalendarEngine: Sendable {
                 settings: settings
             )
 
-            normalizedMonthlyTotal += converted / sub.cycle.monthlyDivisor
+            if let divisor = sub.cycle.monthlyDivisor {
+                normalizedMonthlyTotal += converted / divisor
+            }
 
             switch sub.cycle {
             case .monthly: monthlyCount += 1
+            case .quarterly: quarterlyCount += 1
             case .yearly: yearlyCount += 1
+            case .oneTime: oneTimeCount += 1
             }
 
             let startComps = calendar.dateComponents([.year, .month], from: sub.startDate)
@@ -301,7 +306,9 @@ public struct BillingCalendarEngine: Sendable {
             dueThisMonthTotal: dueThisMonthTotal,
             yearlyTotal: normalizedMonthlyTotal * 12.0,
             monthlyCount: monthlyCount,
-            yearlyCount: yearlyCount
+            quarterlyCount: quarterlyCount,
+            yearlyCount: yearlyCount,
+            oneTimeCount: oneTimeCount
         )
     }
 }

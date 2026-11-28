@@ -1,10 +1,22 @@
 import SwiftUI
+import OctopusCore
 
 enum OctopusTheme {
     // Primary accent coral-orange from the reference mockup
     static let accentOrange = Color(hex: "#F9632B")
     static let monthlyDot = Color(hex: "#9B6BFF")
+    static let quarterlyDot = Color(hex: "#0EA5E9")
     static let yearlyDot = Color(hex: "#EAB308")
+    static let oneTimeDot = Color(hex: "#10B981")
+
+    static func cycleColor(_ cycle: BillingCycle) -> Color {
+        switch cycle {
+        case .monthly: return monthlyDot
+        case .quarterly: return quarterlyDot
+        case .yearly: return yearlyDot
+        case .oneTime: return oneTimeDot
+        }
+    }
 
     static func outerBackground(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? Color(hex: "#16171A") : Color(hex: "#F3F4F6")

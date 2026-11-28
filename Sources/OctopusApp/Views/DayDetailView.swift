@@ -179,7 +179,7 @@ struct DayDetailView: View {
     }
 
     private func cyclePill(_ cycle: BillingCycle) -> some View {
-        let color = cycle == .monthly ? OctopusTheme.monthlyDot : OctopusTheme.yearlyDot
+        let color = OctopusTheme.cycleColor(cycle)
         return Text(l10n.cycleName(cycle))
             .font(.system(size: 9, weight: .semibold))
             .foregroundStyle(color)

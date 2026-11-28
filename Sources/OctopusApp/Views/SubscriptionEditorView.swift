@@ -86,30 +86,30 @@ struct SubscriptionEditorView: View {
                                 .textFieldStyle(.roundedBorder)
                                 .font(.system(size: 12))
 
-                            HStack(spacing: 5) {
+                            HStack(spacing: 6) {
                                 TextField(l10n.amountPlaceholder, text: $amountText)
                                     .textFieldStyle(.roundedBorder)
                                     .font(.system(size: 12))
-                                    .frame(width: 78)
 
                                 Picker("", selection: $currency) {
                                     ForEach(CurrencyCode.allCases) { code in
-                                        Text(code.rawValue).tag(code)
+                                        Text("\(code.symbol) \(code.rawValue)").tag(code)
                                     }
                                 }
                                 .labelsHidden()
-                                .frame(width: 68)
-
-                                Picker("", selection: $cycle) {
-                                    ForEach(BillingCycle.allCases) { item in
-                                        Text(l10n.cycleName(item)).tag(item)
-                                    }
-                                }
-                                .pickerStyle(.segmented)
-                                .labelsHidden()
+                                .frame(width: 96)
                             }
                         }
                     }
+
+                    // Billing cycle (Monthly / Quarterly / Yearly / One-time)
+                    Picker("", selection: $cycle) {
+                        ForEach(BillingCycle.allCases) { item in
+                            Text(l10n.cycleName(item)).tag(item)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
 
                     // Billing date & reminder
                     HStack(spacing: 8) {

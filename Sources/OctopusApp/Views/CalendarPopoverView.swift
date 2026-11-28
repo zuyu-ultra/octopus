@@ -129,13 +129,15 @@ struct CalendarPopoverView: View {
             Spacer(minLength: 0)
 
             // Legend & Subscription Count Row
-            HStack(spacing: 8) {
-                HStack(spacing: 9) {
+            HStack(spacing: 6) {
+                HStack(spacing: 7) {
                     legendDot(color: OctopusTheme.monthlyDot, title: l10n.monthlyLegend)
+                    legendDot(color: OctopusTheme.quarterlyDot, title: l10n.quarterlyLegend)
                     legendDot(color: OctopusTheme.yearlyDot, title: l10n.yearlyLegend)
+                    legendDot(color: OctopusTheme.oneTimeDot, title: l10n.oneTimeLegend)
                 }
 
-                Spacer()
+                Spacer(minLength: 4)
 
                 HStack(spacing: 3) {
                     Text("\(store.monthSummary.totalActiveSubscriptions)")
@@ -143,17 +145,7 @@ struct CalendarPopoverView: View {
                         .foregroundStyle(OctopusTheme.primaryText(colorScheme))
                     Text(l10n.subscriptionsLabel)
                         .font(.system(size: 8.5, weight: .medium))
-                        .tracking(0.3)
-                        .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-                    Text("/")
-                        .font(.system(size: 9, weight: .regular))
-                        .foregroundStyle(OctopusTheme.mutedText(colorScheme))
-                    Text("\(store.monthSummary.newThisMonthCount)")
-                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                        .foregroundStyle(OctopusTheme.primaryText(colorScheme))
-                    Text(l10n.newLabel)
-                        .font(.system(size: 8.5, weight: .medium))
-                        .tracking(0.3)
+                        .tracking(0.2)
                         .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
                 }
             }
@@ -195,16 +187,11 @@ struct CalendarPopoverView: View {
                             .strokeBorder(cellBorder(cell, isHovered: isHovered), lineWidth: cell.isToday ? 1.15 : 0.9)
                     )
 
-                if !cell.subscriptions.isEmpty {
+                if !cell.presentCycles.isEmpty {
                     HStack(spacing: 1.5) {
-                        if cell.hasMonthly {
+                        ForEach(cell.presentCycles.prefix(3)) { cycle in
                             Circle()
-                                .fill(OctopusTheme.monthlyDot)
-                                .frame(width: 4.5, height: 4.5)
-                        }
-                        if cell.hasYearly {
-                            Circle()
-                                .fill(OctopusTheme.yearlyDot)
+                                .fill(OctopusTheme.cycleColor(cycle))
                                 .frame(width: 4.5, height: 4.5)
                         }
                     }
@@ -293,57 +280,18 @@ struct CalendarPopoverView: View {
         }
     }
 
-    // MARK: - Bottom Footer Bar
+    // MARK: - Bottom Footer Bar (3 icons: Search, Insights, Settings gear)
 
     private var footerBar: some View {
         HStack(spacing: 4) {
-            Menu {
-                Button(l10n.preferencesAndRates) {
-                    store.activePanel = .settings
-                }
-                Button(l10n.switchAppearanceMenu(store.settings.appearance)) {
-                    store.cycleAppearance()
-                }
-                Menu(l10n.languageLabel) {
-                    ForEach(AppLanguage.allCases) { lang in
-                        Button {
-                            store.settings.language = lang
-                            store.settings.updatedAt = Date()
-                            store.save()
-                        } label: {
-                            if store.settings.language == lang {
-                                Label(l10n.languageName(lang), systemImage: "checkmark")
-                            } else {
-                                Text(l10n.languageName(lang))
-                            }
-                        }
-                    }
-                }
-                Divider()
-                Button(l10n.quitApp) {
-                    NSApplication.shared.terminate(nil)
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .rotationEffect(.degrees(90))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(OctopusTheme.secondaryText(colorScheme))
-                    .frame(width: 22, height: 22)
-                    .contentShape(Circle())
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help(l10n.moreAndSettings)
-
             footerIconButton(systemName: "magnifyingglass", help: l10n.searchAndFilter) {
                 store.activePanel = .search
             }
-            footerIconButton(systemName: "arrow.down.to.line", help: l10n.importAndExport) {
-                store.activePanel = .settings
-            }
             footerIconButton(systemName: "sparkles", help: l10n.upcomingAndInsights) {
                 store.activePanel = .insights
+            }
+            footerIconButton(systemName: "gearshape", help: l10n.settingsTitle) {
+                store.activePanel = .settings
             }
 
             Spacer()

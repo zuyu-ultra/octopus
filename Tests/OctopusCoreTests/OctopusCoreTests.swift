@@ -392,4 +392,47 @@ final class OctopusCoreTests: XCTestCase {
         XCTAssertEqual(decoded.language, .system)
         XCTAssertEqual(decoded.baseCurrency, .usd)
     }
+
+    func testQuarterlyAndOneTimeBillingCycles() {
+        let quarterly = Subscription(
+            name: "QuarterlyPass",
+            amount: 90,
+            currency: .usd,
+            cycle: .quarterly,
+            startDate: makeDate(2026, 1, 31)
+        )
+        let oneTime = Subscription(
+            name: "LifetimeLicense",
+            amount: 50,
+            currency: .usd,
+            cycle: .oneTime,
+            startDate: makeDate(2026, 1, 15)
+        )
+
+        // Quarterly bills in Jan (31), Apr (clamped to 30), Jul (31), Oct (31) — NOT Feb or Mar
+        XCTAssertEqual(engine.billingDay(for: quarterly, inYear: 2026, month: 1, calendar: calendar), 31)
+        XCTAssertNil(engine.billingDay(for: quarterly, inYear: 2026, month: 2, calendar: calendar))
+        XCTAssertEqual(engine.billingDay(for: quarterly, inYear: 2026, month: 4, calendar: calendar), 30)
+        XCTAssertEqual(engine.billingDay(for: quarterly, inYear: 2026, month: 7, calendar: calendar), 31)
+
+        // One-time bills ONLY in Jan 2026 on day 15
+        XCTAssertEqual(engine.billingDay(for: oneTime, inYear: 2026, month: 1, calendar: calendar), 15)
+        XCTAssertNil(engine.billingDay(for: oneTime, inYear: 2026, month: 2, calendar: calendar))
+        XCTAssertNil(engine.billingDay(for: oneTime, inYear: 2027, month: 1, calendar: calendar))
+
+        // Next billing date for oneTime after Jan 15 is nil
+        XCTAssertNil(engine.nextBillingDate(for: oneTime, from: makeDate(2026, 1, 16), calendar: calendar))
+        XCTAssertNotNil(engine.nextBillingDate(for: oneTime, from: makeDate(2026, 1, 15), calendar: calendar))
+
+        // Monthly summary: quarterly normalizes to 90/3 = 30; oneTime is NOT added to recurring normalized total,
+        // but IS included in dueThisMonthTotal for Jan 2026 (90 + 50 = 140).
+        let summary = engine.monthSummary(
+            for: makeDate(2026, 1, 10),
+            subscriptions: [quarterly, oneTime],
+            settings: AppSettings(baseCurrency: .usd),
+            calendar: calendar
+        )
+        XCTAssertEqual(summary.normalizedMonthlyTotal, 30.0, accuracy: 0.001)
+        XCTAssertEqual(summary.dueThisMonthTotal, 140.0, accuracy: 0.001)
+    }
 }
